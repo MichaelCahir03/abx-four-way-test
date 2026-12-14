@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABX Four-Way Test v2</title>
+<style>
+:root{--bg:#fff;--panel:#f7f8fa;--line:#dce1e8;--text:#151922;--muted:#687180;--brand:#3559e6;--brand2:#2442b8;--danger:#c83f45;--ok:#1f7a4d;--selected:#eaeefc;--c1:#3559e6;--c2:#d9822b;--cn:#aeb7c5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:auto;padding:34px 22px 80px}
+.hidden{display:none!important}
+.stage{max-width:780px;margin:auto;text-align:center}
+.eyebrow,.label{font:500 11px/1.3 "SF Mono",Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);font-weight:300;line-height:1.05;letter-spacing:-.04em;margin:.2em 0 .25em}
+h2{font-size:1.65rem;font-weight:400;margin:1.5em 0 .6em}
+h3{font-size:1.1rem;font-weight:500;margin:0 0 .6em}
+p{margin:.65em 0}
+.sub,.note,.hint{color:var(--muted)}
+.hint{font-size:13px;margin:5px 0 0}
+.panel{border:1px solid var(--line);border-radius:10px;padding:22px;margin:18px 0;background:var(--bg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.row{margin-bottom:15px}
+label{display:block}
+.label{margin-bottom:6px}
+input[type=text],input[type=email],input[type=number],input[type=password],select,input[type=file]{width:100%;font:inherit;border:1px solid #bdc5d0;border-radius:6px;padding:10px 12px;background:var(--bg);color:var(--text)}
+input[type=file]{padding:8px}
+.btn{border:1px solid var(--brand);border-radius:6px;padding:11px 18px;background:var(--brand);color:#fff;font-family:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--brand2);border-color:var(--brand2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btn.neutral{background:transparent;border-color:#aeb7c5;color:var(--text)}
+.btn.small{padding:6px 12px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.warn,.error{color:var(--danger);font-size:14px}
+.error ul{margin:6px 0 0;padding-left:20px}
+.info{color:var(--muted);font-size:14px;min-height:1.4em}
+.tracklist{list-style:none;padding:0;margin:10px 0}
+.tracklist li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tracklist .name{flex:1;word-break:break-all}
+.pill{font:11px "SF Mono",Consolas,monospace;color:var(--muted);background:#edf0f4;border-radius:4px;padding:3px 7px;white-space:nowrap}
+.cliphead,.cliprow{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr)) 80px;gap:8px;align-items:center;margin-bottom:10px}
+.cliphead{margin-bottom:4px}
+.cliprow select{padding:8px;font-size:14px}
+.warnlist{margin:12px 0 0;padding-left:20px;font-size:14px}
+.warnlist li{margin:5px 0}
+.warnlist .w{color:var(--danger)}
+.warnlist .i{color:var(--muted)}
+.progress{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 22px}
+.progress>div{height:100%;width:0;background:var(--muted);transition:width .25s}
+.testbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+#test{-webkit-user-select:none;user-select:none}
+.partnote{background:#fff4e2;border:2px solid var(--c2);border-radius:10px;padding:14px 20px;font-size:1.3rem;font-weight:600;line-height:1.35;margin:0 auto 18px;max-width:660px;animation:notepulse 1.1s ease-out 3}
+@keyframes notepulse{0%{box-shadow:0 0 0 0 rgba(217,130,43,.6)}100%{box-shadow:0 0 0 16px rgba(217,130,43,0)}}
+#roundLabel{font-size:13px;color:var(--text)}
+.sessclock{font:600 15px "SF Mono",Consolas,monospace;color:var(--muted)}
+.sessclock.low{color:var(--danger)}
+.timenote{background:var(--selected);border:2px solid var(--brand);border-radius:10px;padding:10px 18px;font-size:1.1rem;font-weight:600;margin:0 auto 16px;max-width:660px}
+.timenote.low{background:#fbe9ea;border-color:var(--danger);color:var(--danger)}
+kbd{display:inline-block;min-width:2em;padding:1px 7px;border:1px solid #aeb7c5;border-bottom-width:3px;border-radius:5px;background:#fff;font:600 14px "SF Mono",Consolas,monospace;color:var(--text);text-align:center;line-height:1.5}
+.sample .key{display:block;margin-top:4px;font:12px "SF Mono",Consolas,monospace;color:var(--muted)}
+.opt{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;background:#edf0f4;color:var(--muted);font:600 11px/1.6 "SF Mono",Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
+.steps{list-style:none;padding:0;margin:6px 0 4px}
+.steps li{display:grid;grid-template-columns:110px 110px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.steps li:last-child{border-bottom:0}
+.steps b{font-weight:600}
+.steps .cnt{color:var(--muted)}
+.intro ol{margin:6px 0;padding-left:22px}
+.intro ol li,.intro ul li{margin:6px 0}
+.intro ul{margin:6px 0;padding-left:20px}
+.eta{font-size:1.1rem;font-weight:500;background:var(--selected);border-radius:8px;padding:10px 14px;margin:14px 0 0}
+.instruction{font-size:1.05rem}
+.status{min-height:1.5em;color:var(--muted);font-size:14px;margin:0 auto 15px}
+.status.error{color:var(--danger)}
+.timer{min-height:1.4em;color:var(--muted);font:15px "SF Mono",Consolas,monospace;margin-bottom:14px}
+.timer.low{color:var(--danger)}
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:650px;margin:0 auto 24px}
+.sample{height:135px;border:1px solid #cdd4de;border-radius:10px;background:#f0f2f5;color:var(--text);font-family:inherit;font-size:2.35rem;font-weight:400;cursor:pointer}
+.sample:hover{border-color:#929cab}
+.sample.playing{outline:2px solid var(--brand);outline-offset:-2px}
+.sample:disabled{cursor:not-allowed;opacity:.55}
+.sample .state{display:block;min-height:1.1em;margin-top:8px;font:11px "SF Mono",Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.keyhint{font-size:14px;color:var(--muted);margin:-8px auto 20px;line-height:2;max-width:650px;border:1px dashed var(--line);border-radius:8px;padding:6px 12px}
+.keyhint strong{color:var(--text);font-weight:600}
+.question{border-top:1px solid var(--line);padding-top:16px;margin-top:6px}
+.question h3{font-weight:400;font-size:1.15rem;margin-bottom:12px}
+.question h3 b{display:inline-block;width:1.7em;height:1.7em;line-height:1.7em;border-radius:50%;background:#edf0f4;font-size:.85em;margin-right:6px}
+.answers{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:18px}
+.answer{width:160px;height:84px;border:1px solid #cdd4de;border-radius:10px;background:#f0f2f5;color:var(--text);font-family:inherit;font-size:1.9rem;cursor:pointer}
+.answer.nodiff{font-size:1.05rem;line-height:1.3}
+.answer.selected{outline:3px solid var(--brand);outline-offset:-3px;background:var(--selected)}
+.answer:disabled{opacity:.5;cursor:not-allowed}
+.descs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:18px}
+.desc{border:1px solid #cdd4de;border-radius:99px;background:#f0f2f5;color:var(--text);font-family:inherit;font-size:15px;padding:9px 18px;cursor:pointer;text-transform:capitalize}
+.desc.selected{outline:2px solid var(--brand);outline-offset:-2px;background:var(--selected)}
+.desc:disabled{opacity:.5;cursor:not-allowed}
+.feedback{min-height:1.5em;font-weight:500;margin:10px 0 0}
+.rplay.playing{outline:2px solid var(--brand);outline-offset:2px}
+textarea.why{font:inherit;font-size:15px;min-height:90px;margin-top:6px}
+.feedback.good{color:var(--ok)}
+.feedback.bad{color:var(--danger)}
+.kv{display:grid;grid-template-columns:210px 1fr;gap:6px 16px;font-size:14px}
+.kv dt{font:11px "SF Mono",Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.kv dd{margin:0;word-break:break-word}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.metric{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.metric strong{display:block;font-size:1.35rem;font-weight:300;word-break:break-word}
+.metric span{display:block;margin-top:4px;font:11px "SF Mono",Consolas,monospace;text-transform:uppercase;color:var(--muted)}
+.verdict{border-left:3px solid var(--muted);background:var(--panel);padding:12px 16px;border-radius:0 8px 8px 0;margin:10px 0 14px}
+.verdict.sig{border-left-color:var(--ok)}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:11px "SF Mono",Consolas,monospace;text-transform:uppercase;color:var(--muted)}
+textarea{width:100%;min-height:150px;padding:10px;font:12px "SF Mono",Consolas,monospace;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px}
+.history-item{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+.history-item h3{margin:0}
+.tag{display:inline-block;padding:2px 6px;border-radius:4px;font:10px "SF Mono",Consolas,monospace;text-transform:uppercase;background:#edf0f4;color:var(--muted)}
+.tag.ok{color:var(--ok)}
+.tag.bad{color:var(--danger)}
+.modal{position:fixed;inset:0;background:rgba(21,25,34,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .box{background:var(--bg);border-radius:10px;padding:22px;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+/* results */
+.outcome{border-radius:12px;padding:22px 24px;margin:18px 0;background:var(--panel);border:1px solid var(--line)}
+.outcome.win{background:#eef7f1;border-color:#b9dfc8}
+.outcome strong{display:block;font-size:2rem;font-weight:400;line-height:1.2;margin:4px 0 6px}
+.outcome li strong{display:inline;font-size:inherit;font-weight:600;margin:0}
+.outcome p{margin:.3em 0}
+.outcome ul{margin:.4em 0;padding-left:20px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.card.skip{border-style:dashed;background:var(--panel)}
+.card h3{margin:4px 0 10px}
+.card .q{font-size:13px;color:var(--muted);margin:12px 0 4px}
+.picknote{font-size:13px;color:var(--danger);margin:-4px 0 8px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;margin-right:4px}
+.badge.yes{background:#e3f4ea;color:var(--ok)}
+.badge.no{background:#fbe9ea;color:var(--danger)}
+.badge.na{background:#edf0f4;color:var(--muted)}
+.meter{position:relative;height:10px;background:var(--line);border-radius:99px;margin:8px 0 2px;overflow:hidden}
+.meter>div{height:100%;background:var(--ok)}
+.meter.low>div{background:var(--muted)}
+.meter i{position:absolute;top:0;bottom:0;width:2px;background:#151922;opacity:.45}
+.meterlegend{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.bar{display:flex;height:28px;border-radius:6px;overflow:hidden;background:var(--line);font-size:13px;color:#fff;font-weight:600}
+.bar>div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;min-width:0}
+.c1{background:var(--c1)}.c2{background:var(--c2)}.cn{background:var(--cn)}
+.barlegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px}
+.barlegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.arrow{font-size:13px;color:var(--muted);margin-top:10px}
+details.panel>summary{cursor:pointer;font-weight:500;font-size:1.1rem}
+details.panel[open]>summary{margin-bottom:12px}
+.st-ok{color:var(--ok);font-weight:600}
+.st-bad{color:var(--danger);font-weight:600}
+@media(max-width:760px){.steps li{grid-template-columns:1fr}.grid2,.grid3,.grid4,.flow{grid-template-columns:1fr}.samples{grid-template-columns:1fr}.sample,.answer{width:100%}.answers{flex-direction:column}.kv{grid-template-columns:1fr}.testbar{align-items:flex-start;flex-direction:column}.cliphead{display:none}.cliprow{grid-template-columns:1fr;border-bottom:1px solid var(--line);padding-bottom:10px}}
+@media print{@page{size:auto}body{padding:.35in .55in;background:#fff}.wrap{max-width:100%;padding:0}.panel,.card{break-inside:avoid;box-shadow:none}button,input,select,textarea,.modal{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home">
+  <div class="stage" style="margin-top:55px">
+    <span class="eyebrow">Four-condition listening test</span><h1>ABX Four-Way Test</h1>
+    <p class="sub">Compares four conditions automatically: condition 1 against 2, then 3 against 4. If the listener reliably tells both pairs apart, a final part compares the two preferred conditions, or, when a pair had no preference, checks whether the listener can hear a difference between one condition from each pair. Audio stays in this browser and is never uploaded.</p>
+    <div class="panel">
+      <h3>Ready to begin?</h3>
+      <p id="homeStatus" class="note"></p>
+      <p id="homeNotice" class="warn hidden"></p>
+      <div class="actions" style="justify-content:center;margin-top:18px">
+        <button class="btn" id="begin" disabled>Begin test</button>
+        <button class="btn neutral" id="settings">Settings</button>
+        <button class="btn ghost" id="historyButton">History</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="nameEntry" class="hidden">
+  <div class="stage" style="margin-top:55px">
+    <span class="eyebrow">Before you start</span><h1>About you</h1>
+    <p class="sub">Enter your full name. It's saved with your results.</p>
+    <div class="panel" style="text-align:left">
+      <label class="label" for="participantName">Full name</label>
+      <input id="participantName" type="text" autocomplete="off" maxlength="80" placeholder="First and last name">
+      <p id="nameError" class="error hidden">Please enter your full name.</p>
+      <label class="label" for="participantEmail" style="margin-top:16px">Work email (optional)</label>
+      <input id="participantEmail" type="email" autocomplete="off" maxlength="120" placeholder="name@company.com">
+      <p class="hint">Only used if the person running the test needs to contact you about your results.</p>
+      <p id="emailError" class="error hidden">That doesn't look like an email address. Check it, or leave the box empty.</p>
+      <div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn neutral" id="nameBack">Back</button><button class="btn" id="nameStart">Continue</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="intro" class="hidden">
+  <div class="stage intro" style="margin-top:40px">
+    <span class="eyebrow">Before you start</span><h1>What to expect</h1>
+    <p class="sub">A quick overview so nothing comes as a surprise. Nothing is played until you start.</p>
+    <div id="introBody" style="text-align:left"></div>
+    <div class="actions" style="justify-content:center;margin-top:18px"><button class="btn neutral" id="introBack">Back</button><button class="btn" id="introStart">I'm ready, start</button></div>
+  </div>
+</section>
+
+<section id="setup" class="hidden">
+  <span class="eyebrow">Operator · Setup</span><h1>Set up a four-way test</h1>
+  <p class="sub">Load the audio, name the four conditions, check that each clip has the right four files, and save. After that the whole test runs on its own for every participant: Part 1 compares condition 1 with condition 2, Part 2 compares 3 with 4, and if the listener reliably told both pairs apart, a final part compares the two preferred conditions. If a pair had no preference, the final part can instead check whether the listener hears a difference between one condition from each pair.</p>
+  <div class="actions"><button class="btn neutral" id="backHome">Back to home</button><button class="btn ghost" id="setupHistory">History</button><button class="btn ghost" id="openSelfTest">Self-test</button></div>
+
+  <div class="panel"><h3>Session details</h3>
+    <div class="grid2">
+      <div class="row"><label class="label" for="testName">Test name</label><input id="testName" type="text" placeholder="Codec comparison 01" autocomplete="off"><p class="hint">Only operators see this. Participants enter their own name and optional work email when they press Begin test.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="operatorPin">Operator PIN (optional, 4+ characters)</label><input id="operatorPin" type="password" autocomplete="new-password" placeholder="Leave blank to keep the current PIN"><p class="hint" id="pinNote"></p></div>
+      <div class="row" style="align-self:center"><button class="btn ghost small" id="removePin" type="button">Remove PIN</button></div>
+    </div>
+  </div>
+
+  <div class="panel" id="audioPanel"><h3>Audio</h3>
+    <p class="note">A <strong>clip</strong> is the same passage under all four conditions, so each clip needs four files. You can use several clips; the rounds of every part are spread evenly across them. WAV or FLAC works best.</p>
+    <div class="row"><label class="label" for="files">Upload audio files</label><input id="files" type="file" accept=".wav,.flac,.mp3,.m4a,.aac,.ogg,.opus" multiple><p class="hint">Or drag the files from File Explorer and drop them anywhere on this page. Files are matched to clips in upload order: 1-2-3-4 for clip 1, 5-6-7-8 for clip 2, and so on. You can change any of them below.</p></div>
+    <p id="fileMsg" class="warn hidden"></p>
+    <ul class="tracklist" id="trackList"></ul>
+    <div class="grid4">
+      <div class="row"><label class="label" for="cond1Label">Condition 1 (Part 1)</label><input id="cond1Label" type="text" placeholder="Condition 1" autocomplete="off"></div>
+      <div class="row"><label class="label" for="cond2Label">Condition 2 (Part 1)</label><input id="cond2Label" type="text" placeholder="Condition 2" autocomplete="off"></div>
+      <div class="row"><label class="label" for="cond3Label">Condition 3 (Part 2)</label><input id="cond3Label" type="text" placeholder="Condition 3" autocomplete="off"></div>
+      <div class="row"><label class="label" for="cond4Label">Condition 4 (Part 2)</label><input id="cond4Label" type="text" placeholder="Condition 4" autocomplete="off"></div>
+    </div>
+    <div class="cliphead"><span class="label">Clip</span><span class="label" id="clipHead1"></span><span class="label" id="clipHead2"></span><span class="label" id="clipHead3"></span><span class="label" id="clipHead4"></span><span></span></div>
+    <div id="clipList"></div>
+    <div class="actions"><button class="btn neutral small" id="addClip" type="button">Add clip</button><button class="btn ghost small" id="autoClip" type="button">Re-fill in upload order</button><button class="btn ghost small" id="checkAudio" type="button">Check audio now</button></div>
+    <div id="fileCheck"></div>
+  </div>
+
+  <div class="panel" id="practicePanel"><h3>Practice audio</h3>
+    <p class="note">Practice rounds aren't scored. They can use Part 1's own sounds, or a separate pair of files with a much more obvious difference (for example a low-pass filter or a low-bitrate encode of the same passage), so listeners learn how the test works before the subtle differences start.</p>
+    <div class="grid2">
+      <div class="row"><label class="label" for="practiceMode">Practice sounds</label><select id="practiceMode"><option value="part1">Same as Part 1 (Condition 1 vs Condition 2)</option><option value="own">Separate practice files</option></select></div>
+    </div>
+    <div id="practiceWrap">
+      <div class="grid2">
+        <div class="row"><label class="label" for="practiceFile1">Practice sound 1</label><input id="practiceFile1" type="file" accept=".wav,.flac,.mp3,.m4a,.aac,.ogg,.opus"><p class="hint" id="practiceName1">No file chosen.</p></div>
+        <div class="row"><label class="label" for="practiceFile2">Practice sound 2</label><input id="practiceFile2" type="file" accept=".wav,.flac,.mp3,.m4a,.aac,.ogg,.opus"><p class="hint" id="practiceName2">No file chosen.</p></div>
+      </div>
+      <p class="hint">Use the same passage for both files, trimmed to the same length. If level matching is on, it applies to this pair too. Turning on practice-round feedback below is recommended with separate files.</p>
+    </div>
+  </div>
+
+  <div class="panel"><h3>Test parameters</h3>
+    <div class="grid3">
+      <div class="row"><label class="label" for="rounds">Scored rounds per part</label><input id="rounds" type="number" min="4" max="400" step="4" value="16"><p class="hint" id="roundsHint"></p></div>
+      <div class="row"><label class="label" for="warmup">Practice rounds (before Part 1)</label><input id="warmup" type="number" min="0" max="100" value="3"><p class="hint">Not scored.</p></div>
+      <div class="row"><label class="label" for="seed">Random seed</label><input id="seed" type="text" placeholder="Auto-generated" autocomplete="off"><p class="hint">Leave blank for a new random order each session.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="gate">When to run the final part</label><select id="gate"><option value="p05">Parts 1 and 2 each reach p &lt; 0.05 (standard)</option><option value="bonf">Parts 1 and 2 each reach p &lt; 0.025 (Bonferroni-corrected for the two parts)</option></select><p class="hint">Based on how reliably X was identified. What happens when a part has no preference is set below.</p></div>
+      <div class="row"><label class="label" for="warmFeedback">Practice-round feedback</label><select id="warmFeedback"><option value="off">Off</option><option value="on">On — show whether X was identified correctly</option></select></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="prefRule">What counts as a preference</label><select id="prefRule"><option value="majority">More votes than the other (any majority)</option><option value="sig">A clear preference (votes significant, two-sided p &lt; 0.05)</option></select><p class="hint">With 16 rounds and no "No preference" answers, a clear preference needs at least 13 of 16 votes. A 9–7 split counts only under "any majority".</p></div>
+      <div class="row"><label class="label" for="noPrefBranch">If a part was told apart but has no preference</label><select id="noPrefBranch"><option value="check">Run a difference check (random pick from that pair)</option><option value="skip">Skip the final part</option></select><p class="hint">The difference check takes the preferred condition from a part that has one, and a randomly picked condition from a part that doesn't. It is marked as a difference check in the results and never names an overall winner.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="oneTold">If only one of Parts 1 and 2 was told apart</label><select id="oneTold"><option value="skip">Skip the final part</option><option value="random">Run the final part — random pick from the pair not told apart</option><option value="first">Run the final part — always the first condition of that pair (1 or 3)</option><option value="second">Run the final part — always the second condition of that pair (2 or 4)</option></select><p class="hint">The part that was told apart sends its preferred condition (or, with no preference and the difference check on, a random pick). It's checked against a condition from the other pair. Marked "Difference check, only one part told apart" in the results; never names an overall winner. A fixed choice keeps every listener on the same pair, which makes results easier to combine. If neither part is told apart, the final part is always skipped.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="timeMode">Time limit per round</label><select id="timeMode"><option value="off">No limit</option><option value="on">Limited</option></select></div>
+      <div class="row" id="timeWrap"><label class="label" for="timeLimit">Seconds per round</label><input id="timeLimit" type="number" min="3" max="3600" step="1" value="60"><p class="hint">The clock starts when the round appears. When it runs out, listening stops and the listener must still answer before moving on.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="playMode">Listening limit per round</label><select id="playMode"><option value="off">Unlimited</option><option value="on">Limited</option></select></div>
+      <div class="row" id="playWrap"><label class="label" for="playLimit">Maximum plays of each sample</label><input id="playLimit" type="number" min="1" max="100" step="1" value="3"><p class="hint">Counted as listening time: 1 play = the full clip length.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="requirement">Listening required before answering</label><select id="requirement"><option value="brief">Every sample, at least 2 s</option><option value="full">Every sample, all the way through</option><option value="none">No requirement</option></select></div>
+      <div class="row"><label class="label" for="fullListen">Playback interruption</label><select id="fullListen"><option value="off">Allowed — stop or switch at any time</option><option value="on">Not allowed — each sample must finish</option></select></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="sync">Playback position when switching</label><select id="sync"><option value="off">Restart — each sample starts at 0:00</option><option value="on">Synchronized — continue at the same position</option></select><p class="hint">Can't be combined with "must finish".</p></div>
+      <div class="row"><label class="label" for="levelMatch">Level matching (within each clip)</label><select id="levelMatch"><option value="off">Off — play files as they are</option><option value="on">On — turn louder files down to match the quietest (loudness, ITU-R BS.1770)</option></select></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="autoDownload">Save a results file when the session ends</label><select id="autoDownload"><option value="csv">CSV — for the Python reports (recommended)</option><option value="both">CSV and JSON</option><option value="json">JSON only</option><option value="off">Off — keep it in browser history only</option></select><p class="hint">Saved to the browser's Downloads folder for complete and stopped sessions. "CSV and JSON" may ask once to allow multiple downloads.</p></div>
+      <div class="row"><label class="label" for="descQ">Question 3: describe the preferred sample</label><select id="descQ"><option value="on">On — optional words (warm, bassy, bright, dark, crisp, muddy, harsh, clean)</option><option value="off">Off</option></select><p class="hint">Appears after the listener picks A or B as preferred. Optional, so it never blocks Confirm. Not used in any decision.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="folderSave">Also save a results file to a folder</label><select id="folderSave"><option value="off">Off</option><option value="csv">CSV</option><option value="both">CSV and JSON</option><option value="json">JSON only</option></select><p class="hint">Separate from the Downloads option above. Each one can be on or off by itself. Works in Chrome and Edge only. If a file can't be written to the folder, it goes to Downloads so it isn't lost.</p></div>
+      <div class="row"><span class="label">Results folder</span><div class="actions" style="margin-top:0"><button type="button" class="btn neutral small" id="chooseFolder">Choose folder…</button></div><p class="hint" id="folderName">No folder chosen.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="cantTell">"Can't tell" answer (question 1: which is X?)</label><select id="cantTell"><option value="off">Off — listener must pick A or B</option><option value="on">On — offer "Can't tell"</option></select><p class="hint">Left out of the identification p-value (the conservative p counts them as wrong).</p></div>
+      <div class="row"><label class="label" for="noPrefOpt">"No preference" answer (question 2: which do you prefer?)</label><select id="noPrefOpt"><option value="off">Off — listener must pick A or B</option><option value="on">On — offer "No preference"</option></select><p class="hint">Left out of the preference vote counts.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="row"><label class="label" for="expectMin">Expected test length shown to listeners (minutes)</label><input id="expectMin" type="number" min="0" max="240" step="1" value="20"><p class="hint" id="expectHint"></p></div>
+      <div class="row"><label class="label" for="sessionLimit">Whole-test time limit</label><select id="sessionLimit"><option value="off">Off — no clock</option><option value="soft">Soft — reminders only, every round is still completed</option><option value="hard">Hard — test stops when the time runs out</option></select><p class="hint">Uses the expected length on the left. Soft shows a reminder 5 minutes before and once the time has passed, and flags the session as over time. Hard shows a countdown at the top and ends the test when it reaches zero; unfinished parts are saved as partial results with the status "time limit". The comments step at the end isn't timed.</p></div>
+    </div>
+  </div>
+
+  <div id="setupError" class="error hidden"></div>
+  <p id="setupInfo" class="info"></p>
+  <div class="actions"><button class="btn" id="saveSetup">Save settings</button><button class="btn neutral" id="clearSetup">Reset parameters</button></div>
+</section>
+
+<section id="history" class="hidden">
+  <span class="eyebrow">Operator · Saved sessions</span><h1>Test history</h1>
+  <div class="actions"><button class="btn neutral" id="historyBack">Back</button><button class="btn ghost" id="downloadHistory">Download all (JSON)</button><button class="btn ghost" id="downloadSummary">Download summary (CSV)</button><button class="btn ghost" id="clearHistory">Delete all history</button></div>
+  <div id="historyList" style="margin-top:20px"></div>
+</section>
+
+<section id="test" class="hidden">
+  <div class="stage">
+    <div class="testbar"><span class="eyebrow" id="roundLabel">Listening session</span><span id="sessClock" class="sessclock"></span><button class="btn neutral" id="quit">Quit test</button></div>
+    <div id="quitBox" class="panel hidden" style="text-align:left"><h3>Stop this test?</h3><p class="note">The answers so far are saved to history and marked "aborted".</p><div class="actions"><button class="btn neutral" id="cancelQuit">Continue test</button><button class="btn" id="confirmQuit">Stop test</button></div></div>
+    <div class="progress"><div id="progress"></div></div>
+    <p id="partNote" class="partnote hidden"></p>
+    <p id="timeNote" class="timenote hidden" role="status"></p>
+    <p id="instruction" class="instruction"></p>
+    <p id="status" class="status"></p>
+    <div id="timer" class="timer"></div>
+    <div class="samples">
+      <button class="sample" id="A">A<span class="key">or press ←</span><span class="state" id="stateA"></span></button>
+      <button class="sample" id="B">B<span class="key">or press ↓</span><span class="state" id="stateB"></span></button>
+      <button class="sample" id="X">X<span class="key">or press →</span><span class="state" id="stateX"></span></button>
+    </div>
+    <p class="keyhint"><strong>Click a sample to play it.</strong> <span id="stopHint">Click the playing sample again to stop it.</span><br>Keyboard arrow keys also work: <kbd>←</kbd> plays A &nbsp; <kbd>↓</kbd> plays B &nbsp; <kbd>→</kbd> plays X</p>
+    <div class="question"><h3><b>1</b>Which sample is X?</h3>
+      <div class="answers"><button class="answer" id="xA">A</button><button class="answer nodiff" id="xN">Can't tell</button><button class="answer" id="xB">B</button></div></div>
+    <div class="question"><h3><b>2</b>Which do you prefer, A or B?</h3>
+      <div class="answers"><button class="answer" id="pA">A</button><button class="answer nodiff" id="pN">No preference</button><button class="answer" id="pB">B</button></div></div>
+    <div class="question hidden" id="q3"><h3><b>3</b><span id="q3Text">How would you describe the sample you preferred?</span><span class="opt">Optional</span></h3>
+      <p class="hint" style="margin:-4px 0 12px;font-size:14px">You can skip this. Pick any words that fit, or none, then press Confirm &amp; continue.</p>
+      <div class="descs" id="descs"></div></div>
+    <p id="feedback" class="feedback"></p>
+    <div style="margin-top:14px"><button class="btn" id="next" disabled>Confirm &amp; continue</button></div>
+  </div>
+</section>
+
+<section id="reflect" class="hidden">
+  <div class="stage" style="margin-top:40px">
+    <span class="eyebrow">Last step</span><h1>Why did you prefer it?</h1>
+    <p class="sub">The listening part is finished. For each part below, play the two sounds again, then say what you prefer about one of them and why, or describe the difference you heard. For example: clarity, bass, warmth, detail, harshness, noise or width. This is optional but very helpful.</p>
+    <div id="reflectList"></div>
+    <div class="actions" style="justify-content:center;margin-top:18px"><button class="btn" id="reflectDone">Finish</button></div>
+  </div>
+</section>
+
+<section id="complete" class="hidden">
+  <div class="stage" style="margin-top:60px">
+    <span class="eyebrow">Complete</span><h1>Thank you</h1>
+    <p class="sub" id="completeSub">You've finished the test. Press Done so the next participant can begin.</p>
+    <p id="completeTime" class="note"></p>
+    <p id="historySaveStatus" class="note" role="status"></p>
+    <div class="actions" style="justify-content:center"><button class="btn" id="completeDone">Done</button><button class="btn neutral" id="resultsButton">View results</button><button class="btn ghost" id="completeHistory">Saved history</button></div>
+  </div>
+</section>
+
+<section id="results" class="hidden">
+  <span class="eyebrow">Operator · Results</span><h1>Session results</h1>
+  <p id="resultsSub" class="sub"></p>
+  <div class="actions"><button class="btn neutral" id="nextParticipant">Next participant (keep settings)</button><button class="btn ghost" id="resultsHistory">Saved history</button><button class="btn ghost" id="resultsHome">Home</button></div>
+  <div id="resultsBody"></div>
+  <div class="panel"><h3>Export</h3>
+    <div class="actions"><button class="btn neutral" id="csvButton">Download CSV</button><button class="btn neutral" id="jsonButton">Download JSON</button><button class="btn ghost" id="copyButton">Copy CSV</button></div>
+  </div>
+</section>
+
+<section id="selftest" class="hidden">
+  <span class="eyebrow">Operator · Self-test</span><h1>Self-test</h1>
+  <p class="sub">Checks that the test works correctly in this browser. Your files, settings and history are left as they were.</p>
+  <div class="actions"><button class="btn neutral" id="selfBack">Back to settings</button><button class="btn" id="runLogic">Run logic stress test</button><button class="btn" id="runUi">Run interface test</button></div>
+  <p class="note" style="font-size:14px"><strong>Logic stress test:</strong> generates thousands of round orders and runs hundreds of simulated listeners (perfect, guessing, borderline, tied, messy with timeouts) through the full three-part logic, checking balance, statistics, the final-part decision and difference check, practice files, descriptor words, saved data and exports. Silent.<br><strong>Interface test:</strong> loads eight short test tones, saves settings, and completes a whole test by clicking the real buttons, then stops a second test with Quit. It plays brief, quiet tones. Takes about 10–20 seconds.</p>
+  <p id="selfStatus" class="info"></p>
+  <div id="selfReport"></div>
+</section>
+</div>
+
+<div id="pinModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="box">
+    <h3 id="pinTitle">Operator PIN</h3>
+    <p id="pinMsg" class="note"></p>
+    <input id="pinInput" type="password" autocomplete="off">
+    <p id="pinError" class="error hidden">Incorrect PIN.</p>
+    <div class="actions" style="margin-top:14px;justify-content:flex-end"><button class="btn neutral" id="pinCancelBtn">Cancel</button><button class="btn" id="pinConfirm">Unlock</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const SCREENS=['home','nameEntry','intro','setup','history','test','reflect','complete','results','selftest'];
+// Separate storage keys from the original four-way page (and the two-condition page), so all can run on the same server.
+const HISTORY_KEY='abx4v2-history-v1',INPROGRESS_KEY='abx4v2-inprogress-v1',PIN_KEY='abx4v2-operator-pin-v1';
+const VERSION=2,FADE=0.005,LEAD=0.02,TICK_MS=50,BRIEF_SECONDS=2,FULL_FRACTION=0.95,MIN_REMAINING=0.05,LEVEL_TOLERANCE_DB=0.1,ALPHA=0.05,RESUME_MS=2000;
+const CONDS=[1,2,3,4];
+const DESCRIPTORS=['warm','bassy','bright','dark','crisp','muddy','harsh','clean'];
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const AUDIO_EXT=/\.(wav|flac|mp3|m4a|aac|ogg|opus)$/i;
+const AC=window.AudioContext||window.webkitAudioContext;
+
+const state={tracks:[],clips:[{f:[null,null,null,null]}],practice:[null,null],settings:null,configured:false,formVersion:0,check:null,rec:null,current:null,awaitingFeedback:false,pendingEvent:null,lastPart:0,lastPractice:false,viewRecord:null,historyFrom:'home',selfTesting:false};
+const audio={ctx:null,requestedRate:undefined,deviceRate:null,cache:new Map(),levels:null,practiceLevels:null,active:null,playhead:0,serial:0,resuming:false};
+const timer={id:null,deadline:0,remaining:0,running:false,paused:false};
+let round=null,tickId=null,memPin=null,pinOk=null,pinCancel=null,pinFails=0,pinLockUntil=0;
+
+/* ---------- utilities ---------- */
+function show(id){SCREENS.forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function csvCell(v){if(typeof v==='number'||typeof v==='boolean')return String(v);v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function storeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function storeSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function storeDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function safeFilename(name,fallback='abx4'){const clean=String(name||fallback).replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/\s+/g,' ').trim().slice(0,60);return clean||fallback}
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function fmtDate(iso){if(!iso)return '';const d=new Date(iso);return isNaN(d)?'':d.toLocaleString()}
+function fmtDb(x){return Number.isFinite(x)?x.toFixed(2)+' dB':'−∞ dB'}
+function fmtP(p){return p==null||!Number.isFinite(p)?'—':p<0.0001?'< 0.0001':p.toFixed(4)}
+function fmtSize(b){return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+function fmtDur(sec){if(sec==null||!Number.isFinite(sec)||sec<0)return '—';const t=Math.round(sec),m=Math.floor(t/60),s=t%60;return m+' min '+String(s).padStart(2,'0')+' s'}
+// Whole session, start to finish (includes practice, the comments screen and any pauses). Null if it never finished.
+function totalSec(s){if(!s.date||!s.completedAt)return null;const d=(new Date(s.completedAt)-new Date(s.date))/1000;return Number.isFinite(d)&&d>=0?d:null}
+// Sum of the time spent on each round, from the round appearing to its answer being confirmed (pauses excluded).
+function roundsSec(rec){return rec.rounds.reduce((t,r)=>t+(Number(r.responseMs)||0),0)/1000}
+function pct(k,n){return n?(k/n*100).toFixed(0)+'%':'—'}
+function stamp(iso){const d=iso?new Date(iso):new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes())}
+function randomHex(){const a=new Uint32Array(2);try{crypto.getRandomValues(a)}catch(e){a[0]=Math.random()*4294967296;a[1]=Date.now()}return a[0].toString(16).padStart(8,'0')+a[1].toString(16).padStart(8,'0')}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function lcm(a,b){return a/gcd(a,b)*b}
+function status(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
+function seeded(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sess(){return state.rec?state.rec.session:null}
+
+/* ---------- operator PIN ---------- */
+function getPin(){return memPin!==null?memPin:(storeGet(PIN_KEY)||'')}
+function setPin(p){memPin=p||'';if(p)storeSet(PIN_KEY,p);else storeDel(PIN_KEY);updatePinNote()}
+function updatePinNote(){const has=!!getPin();$('pinNote').textContent=has?'A PIN is set. You need it to open settings, history and results, and to stop a test.':'No PIN is set. Anyone using this device can open settings, history and results.';$('removePin').classList.toggle('hidden',!has)}
+function requirePin(message,ok,cancel){if(!getPin()){ok();return}pinOk=ok;pinCancel=cancel||null;$('pinMsg').textContent=message;$('pinInput').value='';$('pinError').classList.add('hidden');$('pinModal').classList.remove('hidden');setTimeout(()=>$('pinInput').focus(),0)}
+function closePin(){$('pinModal').classList.add('hidden');$('pinInput').value='';pinOk=pinCancel=null}
+$('pinConfirm').onclick=()=>{
+  if(Date.now()<pinLockUntil){$('pinError').textContent='Too many attempts. Wait a moment and try again.';$('pinError').classList.remove('hidden');return}
+  if($('pinInput').value===getPin()){pinFails=0;const ok=pinOk;closePin();if(ok)ok();return}
+  pinFails++;if(pinFails>=5){pinLockUntil=Date.now()+30000;pinFails=0}
+  $('pinError').textContent='Incorrect PIN.';$('pinError').classList.remove('hidden');$('pinInput').select();
+};
+$('pinCancelBtn').onclick=()=>{const c=pinCancel;closePin();if(c)c()};
+// preventDefault stops the same Enter press from also clicking the button that gets focus next ("Continue test").
+$('pinInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pinConfirm').click()}else if(e.key==='Escape'){e.preventDefault();$('pinCancelBtn').click()}};
+$('removePin').onclick=()=>{if(confirm('Remove the operator PIN? Anyone using this device will then be able to open settings, history and results.'))setPin('')};
+
+/* ---------- results folder (File System Access API: Chrome and Edge only) ---------- */
+// The chosen folder is kept in IndexedDB so it survives a reload. The browser may still ask to confirm access after a reload.
+const FOLDER_OK=typeof window.showDirectoryPicker==='function';
+const folder={handle:null};
+function folderDb(mode,fn){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('abx4v2-folder',1)}catch(e){rej(e);return}
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);
+  r.onsuccess=()=>{const db=r.result,tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>{db.close();res(q?q.result:undefined)};tx.onerror=tx.onabort=()=>{db.close();rej(tx.error)}}})}
+async function loadFolder(){if(!FOLDER_OK){renderFolder();return}try{folder.handle=(await folderDb('readonly',s=>s.get('dir')))||null}catch(e){folder.handle=null}renderFolder()}
+// ask=true may show the browser's permission prompt, so only call it from a click.
+async function folderPerm(ask){const h=folder.handle;if(!h)return false;try{const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;return ask?(await h.requestPermission(o))==='granted':false}catch(e){return false}}
+async function renderFolder(){
+  const el=$('folderName');
+  if(!FOLDER_OK){el.textContent='This browser can\'t save to a chosen folder. Use Chrome or Edge.';$('chooseFolder').disabled=true;return}
+  if(!folder.handle){el.textContent='No folder chosen.';return}
+  const ok=await folderPerm(false);
+  el.textContent='Folder: '+folder.handle.name+(ok?'':' (the browser will ask to allow access when you press Save settings)');
+}
+$('chooseFolder').onclick=async()=>{
+  let h;
+  try{h=await window.showDirectoryPicker({id:'abx4-results',mode:'readwrite'})}
+  catch(e){if(!e||e.name!=='AbortError')$('folderName').textContent='That folder can\'t be used ('+(e&&e.message||e)+'). Try a subfolder, for example one inside Documents or OneDrive.';return}
+  folder.handle=h;try{await folderDb('readwrite',s=>s.put(h,'dir'))}catch(e){}
+  renderFolder();
+};
+// Never overwrites: adds " (2)", " (3)", … if a file with that name is already there.
+async function uniqueName(dir,name){
+  const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';
+  for(let i=1;i<1000;i++){const n=i===1?name:base+' ('+i+')'+ext;try{await dir.getFileHandle(n)}catch(e){if(e&&e.name==='NotFoundError')return n;throw e}}
+  throw new Error('too many files with the same name');
+}
+async function writeToFolder(name,text){
+  if(!folder.handle||!await folderPerm(false))return null;
+  try{const n=await uniqueName(folder.handle,name),fh=await folder.handle.getFileHandle(n,{create:true}),w=await fh.createWritable();await w.write(text);await w.close();return n}catch(e){return null}
+}
+// which: 'csv' | 'both' | 'json'. downloaded: the Downloads setting, so a fallback doesn't download the same file twice.
+async function saveRecordToFolder(rec,which,downloaded){
+  const files=[];
+  if(which==='csv'||which==='both')files.push({ext:'csv',text:buildCsv(rec),type:'text/csv'});
+  if(which==='json'||which==='both')files.push({ext:'json',text:JSON.stringify(rec,null,2),type:'application/json'});
+  const saved=[],failed=[];
+  for(const f of files){const n=await writeToFolder(recordFilename(rec,f.ext),f.text);if(n)saved.push(n);else failed.push(f)}
+  const already=x=>downloaded==='both'||downloaded===x;
+  failed.filter(f=>!already(f.ext)).forEach((f,i)=>setTimeout(()=>download(recordFilename(rec,f.ext),f.text,f.type),1000+i*400));
+  if(!failed.length)return 'Results saved to the folder "'+folder.handle.name+'".';
+  return 'The results could NOT be saved to the chosen folder'+(failed.every(f=>already(f.ext))?', but they are in Downloads.':', so they were saved to Downloads instead.');
+}
+
+/* ---------- setup form ---------- */
+function condNames(){const o={};CONDS.forEach(c=>o[c]=$('cond'+c+'Label').value.trim()||'Condition '+c);return o}
+function readForm(){return{
+  testName:$('testName').value.trim(),conds:condNames(),
+  clips:state.clips.map(cl=>cl.f.map(t=>state.tracks.indexOf(t))),
+  roundsPerPart:Number($('rounds').value),warmup:Number($('warmup').value),seed:$('seed').value.trim(),
+  warmFeedback:$('warmFeedback').value==='on',gate:$('gate').value,timeMode:$('timeMode').value,timeLimit:Number($('timeLimit').value),
+  playMode:$('playMode').value,playLimit:Number($('playLimit').value),requirement:$('requirement').value,
+  fullListen:$('fullListen').value==='on',sync:$('sync').value==='on',levelMatch:$('levelMatch').value==='on',autoDownload:$('autoDownload').value,folderSave:$('folderSave').value,allowCantTell:$('cantTell').value==='on',allowNoPref:$('noPrefOpt').value==='on',expectMin:Number($('expectMin').value),sessionLimit:$('sessionLimit').value,
+  practiceMode:$('practiceMode').value,practice:state.practice.slice(),prefRule:$('prefRule').value,noPrefBranch:$('noPrefBranch').value,oneToldBranch:$('oneTold').value,askDescriptors:$('descQ').value==='on'
+}}
+// Balance needs a multiple of 4 (A/B position × X file) and of the clip count (each clip used equally often).
+function roundStep(nClips){return lcm(4,Math.max(1,nClips))}
+function clipErrors(v){
+  const e=[];
+  if(!v.clips.length)e.push('Add at least one clip.');
+  v.clips.forEach((cl,i)=>{if(cl.some(t=>t<0))e.push('Clip '+(i+1)+': choose a file for all four conditions.');else if(new Set(cl).size<4)e.push('Clip '+(i+1)+': the four files must all be different.')});
+  const seen=new Map();v.clips.forEach(cl=>new Set(cl.filter(t=>t>=0)).forEach(t=>seen.set(t,(seen.get(t)||0)+1)));
+  if([...seen.values()].some(n=>n>1))e.push('Each file can only be used in one clip.');
+  return e;
+}
+function practiceErrors(v){
+  const e=[];
+  if(!['part1','own'].includes(v.practiceMode)){e.push('Choose which sounds the practice rounds use.');return e}
+  if(v.practiceMode!=='own')return e;
+  const [a,b]=v.practice;
+  if(!a||!b)e.push('Choose both practice files, or set Practice sounds to "Same as Part 1".');
+  else if(a.file===b.file||(a.name===b.name&&a.file.size===b.file.size))e.push('The two practice files must be different.');
+  if(Number.isInteger(v.warmup)&&v.warmup<1)e.push('Separate practice files need at least 1 practice round.');
+  return e;
+}
+function validate(v){
+  const e=[],step=roundStep(v.clips.length);
+  if(!v.testName)e.push('Enter a test name.');
+  if(state.tracks.length<4)e.push('Upload at least four audio files (one per condition).');
+  else e.push(...clipErrors(v));
+  e.push(...practiceErrors(v));
+  if(new Set(CONDS.map(c=>v.conds[c].toLowerCase())).size<4)e.push('Give the four conditions different names.');
+  if(!Number.isInteger(v.roundsPerPart)||v.roundsPerPart<step||v.roundsPerPart>400||v.roundsPerPart%step)e.push('Scored rounds per part must be a multiple of '+step+' (up to 400). That keeps the A/B/X order balanced'+(v.clips.length>1?' and uses each of the '+v.clips.length+' clips equally often':'')+'.');
+  if(!Number.isInteger(v.warmup)||v.warmup<0||v.warmup>100)e.push('Practice rounds must be a whole number from 0 to 100.');
+  if(!['p05','bonf'].includes(v.gate))e.push('Choose when to run the final part.');
+  if(!['majority','sig'].includes(v.prefRule))e.push('Choose what counts as a preference.');
+  if(!['check','skip'].includes(v.noPrefBranch))e.push('Choose what happens when a part has no preference.');
+  if(!['skip','random','first','second'].includes(v.oneToldBranch))e.push('Choose what happens when only one part is told apart.');
+  if(!['csv','both','json','off'].includes(v.autoDownload))e.push('Choose which results file to save when a session ends.');
+  if(!['off','csv','both','json'].includes(v.folderSave))e.push('Choose which results file to save to the folder.');
+  else if(v.folderSave!=='off'&&!FOLDER_OK)e.push('This browser can\'t save to a chosen folder. Use Chrome or Edge, or set "Also save a results file to a folder" to Off.');
+  else if(v.folderSave!=='off'&&!folder.handle)e.push('Press "Choose folder…" to pick the results folder, or set "Also save a results file to a folder" to Off.');
+  if(!['off','on'].includes(v.timeMode))e.push('Choose a valid time-limit setting.');
+  if(v.timeMode==='on'&&(!Number.isInteger(v.timeLimit)||v.timeLimit<3||v.timeLimit>3600))e.push('The time limit must be a whole number from 3 to 3600 seconds.');
+  if(!['off','on'].includes(v.playMode))e.push('Choose a valid listening-limit setting.');
+  if(v.playMode==='on'&&(!Number.isInteger(v.playLimit)||v.playLimit<1||v.playLimit>100))e.push('The play limit must be a whole number from 1 to 100.');
+  if(!Number.isInteger(v.expectMin)||v.expectMin<0||v.expectMin>240)e.push('The expected test length must be a whole number of minutes from 0 to 240 (0 hides it).');
+  if(!['off','soft','hard'].includes(v.sessionLimit))e.push('Choose a valid whole-test time limit.');
+  else if(v.sessionLimit!=='off'&&!(v.expectMin>0))e.push('The whole-test time limit needs an expected test length of at least 1 minute.');
+  if(!['none','brief','full'].includes(v.requirement))e.push('Choose a valid listening requirement.');
+  if(v.sync&&v.fullListen)e.push('Synchronized switching can\'t be combined with "each sample must finish". Turn one of them off.');
+  return e;
+}
+function showSetupErrors(list){const box=$('setupError');if(!list.length){box.classList.add('hidden');box.innerHTML='';return}box.innerHTML='Please fix the following:<ul>'+list.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';box.classList.remove('hidden')}
+function setInfo(t){$('setupInfo').textContent=t||''}
+function setBusy(b,t){$('saveSetup').disabled=b;$('checkAudio').disabled=b;if(t!=null)setInfo(t)}
+// Rough session length from the saved clip lengths, to help the operator hit the time shown to listeners.
+function updateEstimate(){
+  const v=readForm(),c=state.check,durs=c&&c.clips?c.clips.flatMap(cl=>CONDS.map(k=>cl.files[k]&&cl.files[k].stats?cl.files[k].stats.duration:NaN)).filter(Number.isFinite):[];
+  let t='Shown to listeners on the "What to expect" screen. Set 0 to hide it.';
+  if(durs.length&&Number.isInteger(v.roundsPerPart)&&v.roundsPerPart>0){
+    const d=durs.reduce((a,b)=>a+b,0)/durs.length,cap=x=>v.timeMode==='on'&&v.timeLimit>0?Math.min(x,v.timeLimit):x;
+    const lo=cap(3*d+10),hi=cap(3*d*(v.playMode==='on'?Math.min(2,Math.max(1,v.playLimit||1)):2)+25);
+    const w=Math.max(0,v.warmup||0),r2=w+2*v.roundsPerPart,r3=r2+v.roundsPerPart;
+    const loM=Math.round(r2*lo/60),hiM=Math.round(r3*hi/60+2);
+    t+=' Rough real length with the saved clips (about '+d.toFixed(1)+' s each): '+loM+'–'+hiM+' min, depending on how often listeners replay samples and whether Part 3 runs. To move it toward your target, change the scored rounds per part, the clip length, or the listening limit per round.';
+    if(v.sessionLimit==='hard'&&v.expectMin>0&&hiM>v.expectMin)t+=' With the hard limit, slower listeners may run out of time before finishing'+(loM>v.expectMin?', and even quick ones probably will':'')+'.';
+  }else t+=' Save once with the audio loaded to see a rough estimate of the real length.';
+  $('expectHint').textContent=t;
+}
+function markDirty(){updateEstimate();state.formVersion++;if(state.configured){state.configured=false;setInfo('You have unsaved changes. Press Save settings before starting.')}updateHome()}
+function toggleWraps(){
+  $('timeWrap').style.display=$('timeMode').value==='on'?'':'none';$('playWrap').style.display=$('playMode').value==='on'?'':'none';
+  $('practiceWrap').style.display=$('practiceMode').value==='own'?'':'none';
+  const K=Math.max(1,state.clips.length),step=roundStep(K);
+  $('rounds').step=step;$('rounds').min=step;
+  $('roundsHint').textContent='Must be a multiple of '+step+(K>1?' so each of the '+K+' clips is used equally often':'')+'. Use at least 16 for a meaningful result. A full session has up to three parts of this many rounds.';
+  updateEstimate();
+}
+function refreshCondHeads(){const c=condNames();CONDS.forEach(k=>$('clipHead'+k).textContent=c[k])}
+document.querySelectorAll('#setup input:not([type=file]):not(#operatorPin), #setup select').forEach(el=>{el.addEventListener('input',markDirty);el.addEventListener('change',markDirty)});
+['timeMode','playMode','practiceMode'].forEach(id=>$(id).addEventListener('change',toggleWraps));
+CONDS.forEach(c=>$('cond'+c+'Label').addEventListener('input',()=>{refreshCondHeads();renderClips()}));
+
+function unusedTracks(){return state.tracks.filter(t=>!state.clips.some(cl=>cl.f.includes(t)))}
+function fillClips(){
+  state.clips.forEach(cl=>cl.f.forEach((t,j)=>{if(!t)cl.f[j]=unusedTracks()[0]||null}));
+  // New complete sets of four start a new clip automatically.
+  while(state.clips.every(cl=>cl.f.every(Boolean))&&unusedTracks().length>=4){const u=unusedTracks();state.clips.push({f:u.slice(0,4)})}
+}
+function clipsChanged(){markDirty();toggleWraps();if(state.check)$('fileCheck').innerHTML='<p class="note">You changed the clips. The audio will be checked again when you save.</p>'}
+function renderTracks(){
+  const list=$('trackList');list.innerHTML='';
+  state.tracks.forEach((t,i)=>{const li=document.createElement('li');li.innerHTML='<span class="pill">T'+(i+1)+'</span><span class="name">'+esc(t.name)+'</span><span class="pill">'+fmtSize(t.file.size)+'</span>';const b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent='Remove';b.onclick=()=>removeTrack(t);li.appendChild(b);list.appendChild(li)});
+  renderClips();
+}
+function renderClips(){
+  const box=$('clipList'),c=condNames();box.innerHTML='';
+  state.clips.forEach((cl,i)=>{
+    const row=document.createElement('div');row.className='cliprow';
+    const tag=document.createElement('span');tag.className='pill';tag.textContent='Clip '+(i+1);row.appendChild(tag);
+    CONDS.forEach((cond,j)=>{
+      const s=document.createElement('select'),cur=cl.f[j];s.setAttribute('aria-label','Clip '+(i+1)+' — '+c[cond]+' file');
+      const o=document.createElement('option');o.value='';o.textContent='— '+c[cond]+' —';s.appendChild(o);
+      state.tracks.forEach((t,ti)=>{const op=document.createElement('option');op.value=String(ti);op.textContent='T'+(ti+1)+' — '+t.name;s.appendChild(op)});
+      s.value=cur&&state.tracks.includes(cur)?String(state.tracks.indexOf(cur)):'';
+      s.onchange=()=>{cl.f[j]=s.value===''?null:state.tracks[+s.value];clipsChanged()};
+      row.appendChild(s);
+    });
+    const rm=document.createElement('button');rm.type='button';rm.className='btn ghost small';rm.textContent='Remove';rm.disabled=state.clips.length<2;
+    rm.onclick=()=>{state.clips.splice(i,1);renderClips();clipsChanged()};row.appendChild(rm);
+    box.appendChild(row);
+  });
+}
+function renderPractice(){[0,1].forEach(i=>{const t=state.practice[i];$('practiceName'+(i+1)).textContent=t?t.name+' · '+fmtSize(t.file.size):'No file chosen.'})}
+[0,1].forEach(i=>{$('practiceFile'+(i+1)).onchange=e=>{const f=(e.target.files||[])[0];e.target.value='';if(!f)return;state.practice[i]={name:f.name,file:f};renderPractice();clipsChanged()}});
+function removeTrack(t){const i=state.tracks.indexOf(t);if(i<0)return;state.tracks.splice(i,1);audio.cache.delete(t.file);state.clips.forEach(cl=>cl.f.forEach((x,j)=>{if(x===t)cl.f[j]=null}));if(state.check&&state.check.clips.some(cl=>CONDS.some(c=>cl.files[c].file===t.file))){state.check=null;$('fileCheck').innerHTML=''}renderTracks();clipsChanged()}
+$('addClip').onclick=()=>{const u=unusedTracks();state.clips.push({f:[u[0]||null,u[1]||null,u[2]||null,u[3]||null]});renderClips();clipsChanged()};
+$('autoClip').onclick=()=>{
+  if(state.tracks.length<4)return;
+  if(state.clips.some(cl=>cl.f.some(Boolean))&&!confirm('Replace the current clips with the upload order (T1–T4 = clip 1, T5–T8 = clip 2, …)?'))return;
+  state.clips=[];for(let i=0;i+3<state.tracks.length;i+=4)state.clips.push({f:state.tracks.slice(i,i+4)});
+  renderClips();clipsChanged();
+};
+function addFiles(files){
+  const skipped=[];
+  files.forEach(f=>{if(state.tracks.some(t=>t.name.trim().toLowerCase()===f.name.trim().toLowerCase())){skipped.push(f.name);return}state.tracks.push({name:f.name,file:f})});
+  $('fileMsg').textContent=skipped.length?'Skipped because a file with the same name is already loaded: '+skipped.join(', '):'';
+  $('fileMsg').classList.toggle('hidden',!skipped.length);
+  fillClips();renderTracks();clipsChanged();
+}
+$('files').onchange=e=>{addFiles([...(e.target.files||[])]);e.target.value=''};
+// Drag-and-drop avoids the Windows file picker. Outside the settings screen a drop is ignored so it can't replace the page mid-test.
+window.addEventListener('dragover',e=>{e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=$('setup').classList.contains('hidden')?'none':'copy'});
+window.addEventListener('drop',e=>{
+  e.preventDefault();
+  if($('setup').classList.contains('hidden')||!e.dataTransfer)return;
+  const all=[...e.dataTransfer.files],ok=all.filter(f=>AUDIO_EXT.test(f.name)),bad=all.filter(f=>!AUDIO_EXT.test(f.name));
+  if(ok.length)addFiles(ok);
+  if(bad.length){$('fileMsg').textContent=($('fileMsg').textContent?$('fileMsg').textContent+' ':'')+'Ignored (not an audio file): '+bad.map(f=>f.name).join(', ');$('fileMsg').classList.remove('hidden')}
+});
+
+/* ---------- audio analysis ---------- */
+async function readHeader(file){
+  const info={format:(file.name.split('.').pop()||'?').toUpperCase(),rate:null,channels:null,bits:null};
+  try{
+    const buf=await file.slice(0,Math.min(file.size,262144)).arrayBuffer(),d=new DataView(buf);
+    const tag=o=>o+4<=d.byteLength?String.fromCharCode(d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)):'';
+    if((tag(0)==='RIFF'||tag(0)==='RF64')&&tag(8)==='WAVE'){
+      info.format='WAV';let p=12;
+      while(p+8<=d.byteLength){const id=tag(p),size=d.getUint32(p+4,true);if(id==='fmt '&&p+24<=d.byteLength){info.channels=d.getUint16(p+10,true);info.rate=d.getUint32(p+12,true);info.bits=d.getUint16(p+22,true);break}if(size===0xFFFFFFFF)break;p+=8+size+(size&1)}
+    }else if(tag(0)==='fLaC'&&d.byteLength>=22){
+      info.format='FLAC';const b=o=>d.getUint8(o);
+      info.rate=(b(18)<<12)|(b(19)<<4)|(b(20)>>4);info.channels=((b(20)>>1)&7)+1;info.bits=(((b(20)&1)<<4)|(b(21)>>4))+1;
+    }
+  }catch(e){}
+  if(!(info.rate>0))info.rate=null;
+  return info;
+}
+function probeDeviceRate(){if(audio.deviceRate!=null||!AC)return audio.deviceRate;try{const c=new AC();audio.deviceRate=c.sampleRate;if(c.close)c.close()}catch(e){audio.deviceRate=null}return audio.deviceRate}
+// The browser reports the state; "suspended" or "interrupted" mid-playback means the OS/browser stopped the output, not this page.
+function watchContext(ctx){ctx.onstatechange=()=>{if(audio.ctx===ctx&&ctx.state!=='running'&&audio.active){stopPlayback();status('Audio output was interrupted (browser reported "'+ctx.state+'" at '+ctx.sampleRate+' Hz). Click a sample to listen again.',true)}}}
+function ensureContext(rate){
+  if(!AC)throw new Error('this browser does not support Web Audio');
+  if(audio.ctx&&audio.ctx.state!=='closed'&&(rate==null||audio.requestedRate===rate||audio.ctx.sampleRate===rate))return audio.ctx;
+  if(audio.ctx){try{audio.ctx.close()}catch(e){}audio.ctx=null;audio.cache.clear();audio.levels=null;audio.practiceLevels=null}
+  let ctx=null;
+  if(rate){try{ctx=new AC({sampleRate:rate,latencyHint:'interactive'})}catch(e){ctx=null}}
+  if(!ctx){try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()}}
+  watchContext(ctx);
+  audio.ctx=ctx;audio.requestedRate=rate;return ctx;
+}
+function decodeFile(file){
+  const ctx=audio.ctx,hit=audio.cache.get(file);
+  if(hit&&hit.ctx===ctx)return hit.promise;
+  const promise=file.arrayBuffer().then(buf=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.catch)p.catch(rej)}));
+  audio.cache.set(file,{ctx,promise});
+  promise.catch(()=>{const c=audio.cache.get(file);if(c&&c.promise===promise)audio.cache.delete(file)});
+  return promise;
+}
+function bufferStats(buf){
+  let sum=0,peak=0;const n=buf.length,ch=buf.numberOfChannels;
+  for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++){const x=d[i];sum+=x*x;const a=x<0?-x:x;if(a>peak)peak=a}}
+  const ms=sum/((n*ch)||1);
+  return{duration:buf.duration,length:n,channels:ch,decodedRate:buf.sampleRate,rmsDb:ms>0?10*Math.log10(ms):-Infinity,peakDb:peak>0?20*Math.log10(peak):-Infinity,lufs:loudness(buf)};
+}
+/* ITU-R BS.1770 integrated loudness: K-weighting (high shelf + high-pass, coefficients for any rate), 400 ms blocks at 75% overlap, -70 LUFS absolute gate, -10 LU relative gate */
+function kFilters(fs){
+  let K=Math.tan(Math.PI*1681.974450955533/fs),Q=0.7071752369554196;const Vh=Math.pow(10,3.999843853973347/20),Vb=Math.pow(Vh,0.4996667741545416);
+  let a0=1+K/Q+K*K;const s={b0:(Vh+Vb*K/Q+K*K)/a0,b1:2*(K*K-Vh)/a0,b2:(Vh-Vb*K/Q+K*K)/a0,a1:2*(K*K-1)/a0,a2:(1-K/Q+K*K)/a0};
+  K=Math.tan(Math.PI*38.13547087602444/fs);Q=0.5003270373238773;a0=1+K/Q+K*K;
+  return{s,h:{a1:2*(K*K-1)/a0,a2:(1-K/Q+K*K)/a0}};
+}
+function loudness(buf){
+  const fs=buf.sampleRate,n=buf.length,ch=buf.numberOfChannels,seg=Math.round(fs*0.1),nSeg=Math.floor(n/seg),{s,h}=kFilters(fs);
+  const W=ch===6?[1,1,1,0,1.41,1.41]:null,segPow=new Float64Array(nSeg);let total=0;
+  for(let c=0;c<ch;c++){
+    const w=W?W[c]:1;if(!w)continue;
+    const d=buf.getChannelData(c);let x1=0,x2=0,p1=0,p2=0,y1=0,y2=0;
+    for(let i=0;i<n;i++){
+      const x=d[i],p=s.b0*x+s.b1*x1+s.b2*x2-s.a1*p1-s.a2*p2,y=p-2*p1+p2-h.a1*y1-h.a2*y2;
+      x2=x1;x1=x;p2=p1;p1=p;y2=y1;y1=y;
+      const e=w*y*y;total+=e;const k=(i/seg)|0;if(k<nSeg)segPow[k]+=e;
+    }
+  }
+  const L=z=>z>0?-0.691+10*Math.log10(z):-Infinity;
+  if(nSeg<4)return L(total/(n||1));
+  const blocks=[];for(let j=0;j+4<=nSeg;j++)blocks.push((segPow[j]+segPow[j+1]+segPow[j+2]+segPow[j+3])/(4*seg));
+  const mean=a=>a.reduce((t,z)=>t+z,0)/a.length;
+  const abs=blocks.filter(z=>L(z)>-70);if(!abs.length)return -Infinity;
+  const rel=L(mean(abs))-10,gated=abs.filter(z=>L(z)>rel);
+  return L(mean(gated));
+}
+function listJoin(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+// Groups conditions whose values are within tol of each other (compared with each group's first, smallest value). Largest group first.
+function groupConds(conds,val,tol){const g=[];conds.slice().sort((a,b)=>val(a)-val(b)).forEach(c=>{const last=g[g.length-1];if(last&&Math.abs(val(c)-val(last[0]))<=tol)last.push(c);else g.push([c])});return g.sort((a,b)=>b.length-a.length)}
+// The conditions outside a clear majority group (3 of 4, or 2 matching while the other 2 each differ), or null when there is no clear majority.
+function oddOnes(g){return g.length>1&&g[0].length>=2&&g[0].length>g[1].length?g.slice(1).flat():null}
+function identical(a,b){if(a.length!==b.length||a.numberOfChannels!==b.numberOfChannels)return false;for(let c=0;c<a.numberOfChannels;c++){const x=a.getChannelData(c),y=b.getChannelData(c);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false}return true}
+async function runCheck(v){
+  const prac=v.practiceMode==='own'&&v.practice[0]&&v.practice[1]?v.practice:null;
+  const sets=v.clips.map(cl=>cl.map(t=>state.tracks[t])),flat=sets.flat().concat(prac||[]);
+  const headers=await Promise.all(flat.map(t=>readHeader(t.file)));
+  const device=probeDeviceRate(),known=headers.map(h=>h.rate).filter(Boolean),target=known.length?Math.max(...known):null;
+  const ctx=ensureContext(target);
+  const bufs=await Promise.all(flat.map(t=>decodeFile(t.file)));
+  // fix: optional "What to do" line, shown under the warning.
+  const W=[],warn=(t,fix)=>W.push({level:'warn',text:t,fix:fix||''}),info=(t,fix)=>W.push({level:'info',text:t,fix:fix||''}),L=v.conds;
+  let maxDur=0;
+  const clips=sets.map((set,k)=>{
+    const pre='Clip '+(k+1)+': ',f={};
+    CONDS.forEach((c,j)=>{const i=4*k+j,st=bufferStats(bufs[i]);f[c]={file:set[j].file,name:set[j].name,index:v.clips[k][j]+1,header:headers[i],stats:st,buffer:bufs[i],gainDb:0};maxDur=Math.max(maxDur,st.duration)});
+    // Names a file the way the setup screen shows it: condition, then track number and file name.
+    const tag=c=>'"'+L[c]+'" (T'+f[c].index+' — '+f[c].name+')',tags=cs=>listJoin(cs.map(tag));
+    const lu=CONDS.map(c=>f[c].stats.lufs),finite=lu.every(Number.isFinite),spread=finite?Math.max(...lu)-Math.min(...lu):null;
+    // Every pair of conditions can meet (the final part pairs a Part 1 condition with a Part 2 condition), so match all four to the quietest.
+    if(v.levelMatch&&finite){const lo=Math.min(...lu);CONDS.forEach(c=>f[c].gainDb=lo-f[c].stats.lufs)}
+    for(let a=1;a<=4;a++)for(let b=a+1;b<=4;b++)if(identical(f[a].buffer,f[b].buffer))warn(pre+tag(a)+' and '+tag(b)+' decode to exactly the same audio, so listeners can\'t tell these two conditions apart.','If this isn\'t a deliberate null/control test, check you exported the right file for each of these two conditions.');
+    // Channels
+    {const g=groupConds(CONDS,c=>f[c].stats.channels,0);
+     if(g.length>1){const odd=oddOnes(g),chs=c=>f[c].stats.channels+' ch'+(f[c].stats.channels===1?' (mono)':f[c].stats.channels===2?' (stereo)':'');
+      if(odd){const want=f[g[0][0]].stats.channels;warn(pre+'Channel count: '+odd.map(c=>tag(c)+' is '+chs(c)).join('; ')+', but the other '+g[0].length+' are '+chs(g[0][0])+'. Listeners may hear the difference in spatial image.','Re-export '+tags(odd)+' as '+want+'-channel files so all four match.')}
+      else warn(pre+'Channel count: there is no common channel count — '+CONDS.map(c=>tag(c)+' '+chs(c)).join(', ')+'. Listeners may hear the difference in spatial image.','Re-export all four files with the same number of channels.')}}
+    // Duration
+    const durs=CONDS.map(c=>f[c].stats.duration),dd=(Math.max(...durs)-Math.min(...durs))*1000;
+    if(dd>1){
+      const g=groupConds(CONDS,c=>f[c].stats.duration,0.001),odd=oddOnes(g),sec=c=>f[c].stats.duration.toFixed(3)+' s';
+      if(odd){
+        const ref=g[0].reduce((t,c)=>t+f[c].stats.duration,0)/g[0].length,longer=odd.filter(c=>f[c].stats.duration>ref),shorter=odd.filter(c=>f[c].stats.duration<ref);
+        const diff=c=>Math.abs(f[c].stats.duration-ref)*1000;
+        warn(pre+'Duration: '+odd.map(c=>tag(c)+' is '+sec(c)+', '+diff(c).toFixed(1)+' ms '+(f[c].stats.duration>ref?'longer':'shorter')).join('; ')+' than the other '+g[0].length+' ('+ref.toFixed(3)+' s). A file that ends at a different time can give away which one X is.',
+          [longer.length?'Trim '+tags(longer)+' to '+ref.toFixed(3)+' s.':'',shorter.length?tags(shorter)+(shorter.length>1?' are':' is')+' too short: re-export '+(shorter.length>1?'them':'it')+' at the full '+ref.toFixed(3)+' s, or trim all four files to '+Math.min(...durs).toFixed(3)+' s.':'','Cut from the same start point in every file so they stay time-aligned.'].filter(Boolean).join(' '));
+      }else warn(pre+'Duration: there is no common length — '+CONDS.map(c=>tag(c)+' '+sec(c)).join(', ')+' (up to '+dd.toFixed(1)+' ms apart). A file that ends at a different time can give away which one X is.','Trim all four files to the shortest length, '+Math.min(...durs).toFixed(3)+' s, cutting from the same start point in each so they stay time-aligned.');
+    }
+    // Native sample rate
+    {const known=CONDS.filter(c=>f[c].header.rate),g=groupConds(known,c=>f[c].header.rate,0);
+     if(g.length>1){const odd=oddOnes(g),hz=c=>f[c].header.rate+' Hz';
+      if(odd)warn(pre+'Sample rate: '+odd.map(c=>tag(c)+' is '+hz(c)).join('; ')+', but the other '+g[0].length+' are '+hz(g[0][0])+'. The browser resamples to a single rate, and the resampler can itself colour the sound.','Convert '+tags(odd)+' offline to '+hz(g[0][0])+' (or re-export '+(odd.length>1?'them':'it')+' at that rate).');
+      else{const hi=Math.max(...known.map(c=>f[c].header.rate));warn(pre+'Sample rate: there is no common rate — '+known.map(c=>tag(c)+' '+hz(c)).join(', ')+'. The browser resamples to a single rate, and the resampler can itself colour the sound.','Convert all four files offline to the same rate, ideally '+hi+' Hz (the highest here) so nothing is downsampled.')}}}
+    // Loudness
+    if(spread!=null&&spread>LEVEL_TOLERANCE_DB){
+      const lo=Math.min(...lu),quiet=CONDS.find(c=>f[c].stats.lufs===lo),lufs=c=>f[c].stats.lufs.toFixed(2)+' LUFS';
+      const g=groupConds(CONDS,c=>f[c].stats.lufs,LEVEL_TOLERANCE_DB),odd=oddOnes(g);
+      const gains=CONDS.filter(c=>f[c].stats.lufs-lo>0.005).map(c=>tag(c)+' by '+(f[c].stats.lufs-lo).toFixed(2)+' dB');
+      if(v.levelMatch)info(pre+'Level matching turns down '+listJoin(gains)+' to match the quietest, '+tag(quiet)+' at '+lufs(quiet)+'.');
+      else{
+        let text=pre+'Loudness (ITU-R BS.1770): ',fix;
+        if(odd){const ref=g[0].reduce((t,c)=>t+f[c].stats.lufs,0)/g[0].length;
+          text+=odd.map(c=>{const d=f[c].stats.lufs-ref;return tag(c)+' is '+lufs(c)+', '+Math.abs(d).toFixed(2)+' LU '+(d>0?'louder':'quieter')}).join('; ')+' than the other '+g[0].length+', which are within '+LEVEL_TOLERANCE_DB+' LU of each other (about '+ref.toFixed(2)+' LUFS).';
+          fix='Turn on level matching, or offline change the gain of '+listJoin(odd.map(c=>{const d=ref-f[c].stats.lufs;return tag(c)+' '+(d>0?'up':'down')+' by '+Math.abs(d).toFixed(2)+' dB'}))+'.'+(odd.some(c=>ref>f[c].stats.lufs)?' Check that turning a file up doesn\'t make it clip; if it would, turn the other files down instead.':'');}
+        else{text+='the four files are all at different levels — '+CONDS.map(c=>tag(c)+' '+lufs(c)).join(', ')+' (up to '+spread.toFixed(2)+' LU apart).';
+          fix='Turn on level matching, or offline turn down '+listJoin(gains)+' to match the quietest, '+tag(quiet)+'.';}
+        warn(text+' Differences of about 0.2 dB are enough to bias listeners ("louder sounds better").',fix);
+      }
+    }
+    CONDS.forEach(c=>{if(f[c].stats.peakDb>=-0.01)info(pre+tag(c)+' peaks at 0 dBFS, so it may be clipped.','Check the export of this file; if it is clipped, re-export it with a little headroom (e.g. a peak of -1 dBFS).');if(!f[c].header.rate)info(pre+'The native sample rate of '+tag(c)+' can\'t be read (compressed format). It is decoded at '+ctx.sampleRate+' Hz.')});
+    return{files:f,lufsSpread:spread};
+  });
+  let practice=null;
+  if(prac){
+    const base=4*sets.length,f={},pre='Practice: ';
+    [1,2].forEach((k,j)=>{const i=base+j,st=bufferStats(bufs[i]);f[k]={file:prac[j].file,name:prac[j].name,index:null,header:headers[i],stats:st,buffer:bufs[i],gainDb:0};maxDur=Math.max(maxDur,st.duration)});
+    const lu=[f[1].stats.lufs,f[2].stats.lufs],finite=lu.every(Number.isFinite),spread=finite?Math.abs(lu[0]-lu[1]):null;
+    if(v.levelMatch&&finite){const lo=Math.min(...lu);[1,2].forEach(k=>f[k].gainDb=lo-f[k].stats.lufs)}
+    if(identical(f[1].buffer,f[2].buffer))warn(pre+'the two practice files decode to exactly the same audio, so nobody can tell them apart in practice.');
+    if(f[1].stats.channels!==f[2].stats.channels)info(pre+'the channel counts differ ('+f[1].stats.channels+' and '+f[2].stats.channels+').');
+    const dd=Math.abs(f[1].stats.duration-f[2].stats.duration)*1000;
+    if(dd>1)warn(pre+'the durations differ by '+dd.toFixed(1)+' ms. A shorter file ends first, which gives X away in practice. Trim both files to the same length.');
+    if(f[1].header.rate&&f[2].header.rate&&f[1].header.rate!==f[2].header.rate)info(pre+'the native sample rates differ ('+f[1].header.rate+' and '+f[2].header.rate+' Hz).');
+    if(spread!=null&&spread>LEVEL_TOLERANCE_DB)info(pre+(v.levelMatch?'level matching turns the louder practice file down by '+spread.toFixed(2)+' dB, so a level difference alone won\'t be audible in practice.':'the practice files differ in loudness by '+spread.toFixed(2)+' LU. That is fine if level is the difference you want listeners to hear in practice.'));
+    [1,2].forEach(k=>{if(f[k].stats.peakDb>=-0.01)info('"'+f[k].name+'" peaks at 0 dBFS, so it may be clipped.')});
+    practice={files:f};
+  }
+  if(target&&ctx.sampleRate!==target)warn('This browser could not open audio at '+target+' Hz, so it is playing at '+ctx.sampleRate+' Hz (resampled).');
+  if(device&&device!==ctx.sampleRate)warn('The output device\'s default format is '+device+' Hz, but playback is at '+ctx.sampleRate+' Hz, so the audio will be resampled on output. For bit-transparent playback, set the device\'s default format to '+ctx.sampleRate+' Hz (Windows: Settings → Sound → device → Output settings/Advanced → Format), then reload this page.');
+  if(v.timeMode==='on'&&v.requirement==='full'&&v.timeLimit<3*maxDur+3)warn('The time limit ('+v.timeLimit+' s) is too short to hear all 3 samples of the longest clip in full (about '+Math.ceil(3*maxDur)+' s).');
+  info('Playback uses Web Audio at '+ctx.sampleRate+' Hz with 32-bit float processing and 5 ms fades on every start, stop and switch. All files are decoded in advance.');
+  return{clips,practice,conds:{...L},levelMatch:v.levelMatch,contextRate:ctx.sampleRate,deviceRate:device,warnings:W};
+}
+function checkMatches(c,v){
+  if(!c||c.levelMatch!==v.levelMatch||c.clips.length!==v.clips.length)return false;
+  if(!c.clips.every((cl,k)=>CONDS.every((cond,j)=>{const t=state.tracks[v.clips[k][j]];return !!t&&cl.files[cond].file===t.file})))return false;
+  const own=v.practiceMode==='own';
+  if(own!==!!c.practice)return false;
+  return !own||[1,2].every(k=>!!v.practice[k-1]&&c.practice.files[k].file===v.practice[k-1].file);
+}
+function checkRow(clipLabel,condLabel,fileLabel,f){const h=f.header,st=f.stats;return '<tr><td>'+esc(clipLabel)+'</td><td>'+esc(condLabel)+'</td><td>'+esc(fileLabel)+'</td><td>'+esc(h.format)+'</td><td>'+(h.rate?h.rate+' Hz':'unknown')+(h.bits?' / '+h.bits+'-bit':'')+'</td><td>'+st.channels+'</td><td>'+st.duration.toFixed(3)+' s</td><td>'+(Number.isFinite(st.lufs)?st.lufs.toFixed(2)+' LUFS':'—')+'</td><td>'+fmtDb(st.peakDb)+'</td><td>'+(f.gainDb?f.gainDb.toFixed(2)+' dB':'0 dB')+'</td></tr>'}
+function renderCheck(c){
+  const rows=c.clips.map((cl,k)=>CONDS.map(cond=>{const f=cl.files[cond];return checkRow(cond===1?'Clip '+(k+1):'',c.conds[cond],'T'+f.index+' — '+f.name,f)}).join('')).join('')
+    +(c.practice?[1,2].map(k=>checkRow(k===1?'Practice':'','Practice sound '+k,c.practice.files[k].name,c.practice.files[k])).join(''):'');
+  $('fileCheck').innerHTML='<h3 style="margin-top:18px">Audio check</h3><div class="tablewrap"><table><tr><th>Clip</th><th>Condition</th><th>File</th><th>Format</th><th>Native rate</th><th>Ch</th><th>Duration</th><th>Loudness</th><th>Peak</th><th>Gain</th></tr>'+rows+'</table></div><p class="note" style="font-size:14px">Playback: '+c.contextRate+' Hz · Output device default: '+(c.deviceRate?c.deviceRate+' Hz':'unknown')+'</p><ul class="warnlist">'+c.warnings.map(w=>'<li class="'+(w.level==='warn'?'w':'i')+'">'+(w.level==='warn'?'⚠ ':'')+esc(w.text)+(w.fix?'<br><strong>What to do:</strong> '+esc(w.fix):'')+'</li>').join('')+'</ul>';
+}
+$('checkAudio').onclick=async()=>{
+  const v=readForm(),errs=state.tracks.length<4?['Upload at least four audio files (one per condition).']:clipErrors(v);
+  showSetupErrors(errs);if(errs.length)return;
+  setBusy(true,'Decoding and checking audio…');
+  try{state.check=await runCheck(v);renderCheck(state.check);setInfo(state.configured?'':'The check doesn\'t save your settings. Press Save settings before starting.')}
+  catch(err){showSetupErrors(['The audio could not be decoded ('+(err&&err.message||err)+'). Try WAV, FLAC or MP3 files.']);setInfo('')}
+  finally{setBusy(false)}
+};
+// Returns true when the settings were saved.
+async function saveSettings(){
+  const v=readForm(),errs=validate(v);
+  const pinVal=$('operatorPin').value;
+  if(pinVal&&pinVal.length<4)errs.push('The PIN must be at least 4 characters.');
+  showSetupErrors(errs);if(errs.length)return false;
+  // Ask for folder access now, while the Save click still counts as a user action (a long audio check would use it up).
+  if(v.folderSave!=='off'&&!await folderPerm(true)){renderFolder();showSetupErrors(['The browser did not allow saving to the results folder. Press Save settings again and choose Allow, or choose a different folder.']);return false}
+  renderFolder();
+  if(pinVal){setPin(pinVal);$('operatorPin').value=''}
+  const version=state.formVersion;setBusy(true,'Decoding and checking audio…');
+  let check;
+  try{check=await runCheck(v)}catch(err){setBusy(false,'');showSetupErrors(['The audio could not be decoded ('+(err&&err.message||err)+'). Try WAV, FLAC or MP3 files.']);return false}
+  setBusy(false,'');state.check=check;renderCheck(check);updateEstimate();
+  if(version!==state.formVersion){setInfo('Settings changed while the audio was being checked. Press Save settings again.');return false}
+  state.settings=v;state.configured=true;updateHome();
+  const warns=check.warnings.filter(w=>w.level==='warn').length;
+  if(warns){setInfo('Saved, with '+warns+' warning'+(warns>1?'s':'')+'. Review the audio check above, then go back home to start.');if(!state.selfTesting)$('audioPanel').scrollIntoView({behavior:'smooth'})}
+  else if(!state.selfTesting)show('home');
+  return true;
+}
+$('saveSetup').onclick=()=>{saveSettings()};
+// Practice sounds are left out so loaded practice files aren't silently switched off; they are kept like the other audio.
+const DEFAULTS={rounds:16,warmup:3,seed:'',gate:'p05',warmFeedback:'off',prefRule:'majority',noPrefBranch:'check',oneTold:'skip',timeMode:'off',timeLimit:60,playMode:'off',playLimit:3,requirement:'brief',fullListen:'off',sync:'off',levelMatch:'off',autoDownload:'csv',folderSave:'off',cantTell:'off',noPrefOpt:'off',expectMin:20,sessionLimit:'off',descQ:'on'};
+$('clearSetup').onclick=()=>{
+  if(!confirm('Reset the test parameters to their defaults? The uploaded audio, practice files, clips and names are kept.'))return;
+  Object.keys(DEFAULTS).forEach(k=>$(k).value=DEFAULTS[k]);toggleWraps();showSetupErrors([]);markDirty();
+};
+
+/* ---------- navigation ---------- */
+function updateHome(){const ok=state.configured&&!!AC&&!state.rec;$('begin').disabled=!ok;$('homeStatus').textContent=!AC?'This browser does not support Web Audio. Use a current version of Chrome, Edge, Firefox or Safari.':ok?'Ready. Press Begin test and enter your name to start.':'The operator needs to open Settings and save a configuration first.'}
+$('settings').onclick=()=>requirePin('Enter the operator PIN to open settings.',()=>{updatePinNote();renderFolder();show('setup')});
+$('historyButton').onclick=()=>requirePin('Enter the operator PIN to view history.',()=>renderHistory('home'));
+$('completeHistory').onclick=()=>requirePin('Enter the operator PIN to view history.',()=>renderHistory('complete'));
+$('resultsButton').onclick=()=>requirePin('Enter the operator PIN to view results.',()=>{if(state.viewRecord)renderResults(state.viewRecord)});
+$('backHome').onclick=()=>{updateHome();show('home')};
+$('setupHistory').onclick=()=>renderHistory('setup');
+$('openSelfTest').onclick=()=>{$('selfStatus').textContent='';show('selftest')};
+$('selfBack').onclick=()=>show('setup');
+$('resultsHistory').onclick=()=>renderHistory('results');
+$('historyBack').onclick=()=>show(state.historyFrom);
+$('resultsHome').onclick=()=>{updateHome();show('home')};
+$('nextParticipant').onclick=()=>{updateHome();show('home')};
+$('completeDone').onclick=()=>{updateHome();show('home')};
+
+/* ---------- sequence generation ---------- */
+// For one part: which of the part's two conditions is on A (aSlot), which one X is (xSlot) and the correct answer (xMatches).
+// Scored rounds are exactly balanced 50/50 on all three, and none repeats more than 3 times in a row,
+// including across the practice/scored boundary and across parts (via the previous part's tail).
+// Each clip is used equally often and dealt evenly across the four A/X combinations.
+function buildPart(o){
+  const r=rng(seeded(o.seed)),Wn=o.warmup,N=o.rounds,total=Wn+N,half=N/2,P=o.P,pre=o.prefix||{ls:[],ps:[],xs:[]};
+  const safe=(seq,x)=>{const n=seq.length;return !(n>=3&&seq[n-1]===x&&seq[n-2]===x&&seq[n-3]===x)};
+  const CHOICES=[['A','1'],['A','2'],['B','1'],['B','2']];
+  const xOf=p=>p[1]==='1'?p[0]:(p[0]==='A'?'B':'A');
+  const warm=(ls,ps,xs)=>{for(let i=0;i<Wn;i++){const p=shuffle(CHOICES.slice(),r).find(p=>safe(ls,p[0])&&safe(ps,p[1])&&safe(xs,xOf(p)));if(!p)return false;ls.push(p[0]);ps.push(p[1]);xs.push(xOf(p))}return true};
+  const solve=(ls,ps,xs)=>{const memo=new Set();function rec(i,cA,cP,cX){if(i===N)return cA===half&&cP===half&&cX===half;const key=i+'|'+cA+'|'+cP+'|'+cX+'|'+ls.slice(-3).join('')+ps.slice(-3).join('')+xs.slice(-3).join('');if(memo.has(key))return false;const left=N-i-1;for(const p of shuffle(CHOICES.slice(),r)){const x=xOf(p),nA=cA+(p[0]==='A'?1:0),nP=cP+(p[1]==='1'?1:0),nX=cX+(x==='A'?1:0);if(nA>half||nA+left<half||nP>half||nP+left<half||nX>half||nX+left<half)continue;if(!safe(ls,p[0])||!safe(ps,p[1])||!safe(xs,x))continue;ls.push(p[0]);ps.push(p[1]);xs.push(x);if(rec(i+1,nA,nP,nX))return true;ls.pop();ps.pop();xs.pop()}memo.add(key);return false}return rec(0,0,0,0)};
+  const k0=pre.ls.length;let ls=null,ps=null,xs=null,ok=false;
+  for(let attempt=0;attempt<80&&!ok;attempt++){ls=pre.ls.slice();ps=pre.ps.slice();xs=pre.xs.slice();ok=warm(ls,ps,xs)&&solve(ls,ps,xs)}
+  if(!ok)throw new Error('Could not generate a valid balanced sequence.');
+  const letters=ls.slice(k0),phys=ps.slice(k0),xm=xs.slice(k0);
+  const keys=['A1','A2','B1','B2'],G=keys.length,per=N/P,groups={};keys.forEach(k=>groups[k]=[]);
+  for(let i=Wn;i<total;i++)groups[letters[i]+phys[i]].push(i);
+  let best=null,bestScore=Infinity;
+  for(let attempt=0;attempt<(P>1?300:1)&&bestScore>0;attempt++){
+    const cand=new Array(total).fill(0);
+    let cyc=[];for(let i=0;i<Wn;i++){if(!cyc.length)cyc=shuffle([...Array(P).keys()],r);cand[i]=cyc.pop()}
+    const order=shuffle(keys.slice(),r),dealt={};keys.forEach(k=>dealt[k]=[]);
+    let c=Math.floor(r()*G);
+    shuffle([...Array(P).keys()],r).forEach(p=>{for(let j=0;j<per;j++){dealt[order[c%G]].push(p);c++}});
+    keys.forEach(k=>{const ids=shuffle(dealt[k],r);groups[k].forEach((ri,j)=>cand[ri]=ids[j])});
+    let score=0;for(let i=1;i<total;i++)if(cand[i]===cand[i-1])score++;
+    if(score<bestScore){bestScore=score;best=cand}
+  }
+  const rounds=[];for(let i=0;i<total;i++)rounds.push({phase:i<Wn?'warmup':'scored',clip:best[i],aSlot:letters[i]==='A'?1:2,xSlot:phys[i]==='1'?1:2,xMatches:xm[i]});
+  return{rounds,tail:{ls:ls.slice(-3),ps:ps.slice(-3),xs:xs.slice(-3)}};
+}
+
+/* ---------- session engine (no DOM: also driven by the self-test) ---------- */
+function gateAlpha(s){return s.gate==='bonf'?ALPHA/2:ALPHA}
+// The Bonferroni gate corrects the two tests that decide whether the final part runs; the final part itself is one test at ALPHA.
+function partAlpha(s,part){return part<3?gateAlpha(s):ALPHA}
+function gateText(s){return s.gate==='bonf'?'Parts 1 and 2 each p < 0.025 (Bonferroni for two parts)':'Parts 1 and 2 each p < 0.05'}
+function prefRuleText(s){return s.prefRule==='sig'?'A clear preference (votes two-sided p < 0.05)':'More votes than the other (any majority)'}
+function noPrefBranchText(s){return s.noPrefBranch==='check'?'Difference check, with a random pick from the pair that has no preference':'Skip the final part'}
+function finalTypeText(t){return t==='difference'?'Difference check (at least one part had no preference)':t==='partial'?'Difference check, only one part told apart':t==='preference'?'Preferred vs preferred':''}
+// Final-part types that compare without ranking: never name an overall winner.
+function isCheck(t){return t==='difference'||t==='partial'}
+function checkLabel(t){return t==='partial'?'difference check, one part told apart':'difference check'}
+function oneToldText(s){const o=s.oneToldBranch||'skip';return o==='random'?'Run the final part, random pick from the pair not told apart':o==='first'?'Run the final part with the first condition of the pair not told apart (1 or 3)':o==='second'?'Run the final part with the second condition of the pair not told apart (2 or 4)':'Skip the final part'}
+function basisText(b){return b==='preferred'?'preferred':b==='random'?'random pick, no preference':b==='random-untold'?'random pick, not told apart':b==='fixed'?'set in advance, not told apart':String(b||'')}
+function makeRounds(rec,part,conds,warmup){
+  const s=rec.session;
+  const b=buildPart({rounds:s.roundsPerPart,warmup,P:s.clips.length,seed:s.seed+'|part'+part,prefix:s.seqTail||null});
+  s.seqTail=b.tail;
+  // With separate practice files, practice rounds play "practice sound 1/2" in place of conditions 1/2 (pair -1 marks them).
+  const own=part===1&&!!s.practiceClip,ftype=part===3?(s.parts[2].type||null):null;
+  let wn=0,sn=0;
+  b.rounds.forEach(x=>{
+    const condA=conds[x.aSlot-1],condB=conds[2-x.aSlot],xCond=conds[x.xSlot-1],pa=own&&x.phase==='warmup';
+    rec.rounds.push({round:rec.rounds.length+1,part,phase:x.phase,partRound:x.phase==='warmup'?++wn:++sn,pair:pa?-1:x.clip,clip:pa?'practice':x.clip+1,practiceAudio:pa,finalType:ftype,condA,condB,xCond,xMatches:x.xMatches,
+      presented:false,presentedAt:null,xChoice:null,prefChoice:null,descriptors:[],unconfirmed:null,timedOut:false,overTime:false,responseMs:null,xCorrect:null,preferredCond:null,plays:{A:0,B:0,X:0},listenSec:{A:0,B:0,X:0}});
+  });
+}
+function newSession(v,c,participant,email){
+  const seed=v.seed||'auto-'+randomHex();
+  const num=x=>Number.isFinite(x)?+x.toFixed(3):null;
+  const meta=f=>({index:f.index??null,name:f.name,format:f.header.format,nativeRate:f.header.rate,bits:f.header.bits,channels:f.stats.channels,durationSec:+f.stats.duration.toFixed(6),lufs:num(f.stats.lufs),rmsDb:num(f.stats.rmsDb),peakDb:num(f.stats.peakDb),gainDb:+(f.gainDb||0).toFixed(3)});
+  const clips=c.clips.map((cl,k)=>{const files={};CONDS.forEach(cd=>{files[cd]=meta(cl.files[cd])});return{clip:k+1,files}});
+  const practiceClip=v.practiceMode==='own'&&c.practice?{files:{1:meta(c.practice.files[1]),2:meta(c.practice.files[2])}}:null;
+  const s={version:VERSION,id:'abx4-'+Date.now()+'-'+randomHex().slice(0,6),status:'in-progress',testName:v.testName,participant,participantEmail:email||'',conditions:{...v.conds},
+    roundsPerPart:v.roundsPerPart,warmup:v.warmup,gate:v.gate,prefRule:v.prefRule||'majority',noPrefBranch:v.noPrefBranch||'skip',oneToldBranch:v.oneToldBranch||'skip',askDescriptors:!!v.askDescriptors,descriptorWords:DESCRIPTORS.slice(),
+    warmFeedback:v.warmFeedback,timeMode:v.timeMode,timeLimit:v.timeLimit,playMode:v.playMode,playLimit:v.playLimit,requirement:v.requirement,fullListen:v.fullListen,sync:v.sync,levelMatch:v.levelMatch,autoDownload:v.autoDownload,folderSave:v.folderSave||'off',allowCantTell:!!v.allowCantTell,allowNoPref:!!v.allowNoPref,expectMin:v.expectMin||0,sessionLimit:v.sessionLimit||'off',overTime:false,overTimeAt:null,timeLimitReachedAt:null,
+    practiceMode:practiceClip?'own':'part1',practiceClip,
+    seed,seedSource:v.seed?'manual':'auto',sequenceMethod:'balanced per part, max run 3 (also across parts), clips dealt evenly',date:new Date().toISOString(),completedAt:null,index:0,clips,
+    parts:[{part:1,conds:[1,2],status:'run'},{part:2,conds:[3,4],status:'run'},{part:3,conds:null,status:'pending',reason:null,type:null,basis:null,note:null}],decision:null,seqTail:null,
+    audio:{engine:'webaudio',contextRate:c.contextRate,deviceRate:c.deviceRate,fadeMs:FADE*1000,levelMatch:v.levelMatch,levelMetric:'ITU-R BS.1770 integrated loudness; all four conditions of a clip matched to the quietest'+(practiceClip?'; the practice pair matched to its quieter file':'')},
+    checkWarnings:(c.warnings||[]).filter(w=>w.level==='warn').map(w=>w.text+(w.fix?' What to do: '+w.fix:'')),userAgent:navigator.userAgent};
+  const rec={version:VERSION,session:s,rounds:[]};
+  makeRounds(rec,1,[1,2],v.warmup);makeRounds(rec,2,[3,4],0);
+  return rec;
+}
+function isDone(r){return !!r.timedOut||(!!r.xChoice&&!!r.prefChoice)}
+// Records the current round and moves on. Returns 'next', 'part' (the next round starts a new part) or 'done'.
+function submitRound(rec,ans){
+  const s=rec.session,r=rec.rounds[s.index];
+  r.timedOut=!!ans.timedOut;r.overTime=!r.timedOut&&!!ans.overTime;
+  r.xChoice=r.timedOut?null:ans.x;r.prefChoice=r.timedOut?null:ans.pref;
+  const words=Array.isArray(ans.desc)?DESCRIPTORS.filter(w=>ans.desc.includes(w)):[];
+  r.descriptors=!r.timedOut&&(r.prefChoice==='A'||r.prefChoice==='B')?words:[];
+  r.unconfirmed=r.timedOut&&(ans.x||ans.pref||words.length)?{x:ans.x||null,pref:ans.pref||null,desc:words}:null;
+  r.responseMs=ans.responseMs??null;
+  if(ans.plays)r.plays={...ans.plays};if(ans.listenSec)r.listenSec={...ans.listenSec};
+  r.xCorrect=r.xChoice==='A'||r.xChoice==='B'?r.xChoice===r.xMatches:null;
+  r.preferredCond=r.prefChoice==='A'?r.condA:r.prefChoice==='B'?r.condB:null;
+  s.index++;
+  if(s.index<rec.rounds.length)return rec.rounds[s.index].part!==r.part?'part':'next';
+  if(s.parts[2].status==='pending'){decideFinal(rec);if(s.parts[2].status==='run')return 'part'}
+  return 'done';
+}
+// After Part 2. Identification (p below the gate) is required in both parts. Then, per part:
+// a preference (by the chosen rule) takes the preferred condition forward; no preference either skips the
+// final part or, with the difference-check option, takes a condition picked at random from that pair.
+// The random pick uses the session seed only, so it never depends on the listener's answers.
+function decideFinal(rec){
+  const s=rec.session,L=s.conditions,thr=gateAlpha(s),a=summarizePart(rec,1),b=summarizePart(rec,2),p3=s.parts[2];
+  const told=m=>m.n>0&&m.p<thr,why=[];
+  const noPrefText=m=>m.winner?'Part '+m.part+' ('+L[m.conds[0]]+' vs '+L[m.conds[1]]+') had no clear preference: the votes were '+m.pref[m.conds[0]]+'–'+m.pref[m.conds[1]]+', p = '+fmtP(m.pPref)+' (needs p < '+ALPHA+').':'Part '+m.part+' had no preferred condition: the votes were tied '+m.pref[m.conds[0]]+'–'+m.pref[m.conds[1]]+'.';
+  [a,b].forEach(m=>{if(!told(m))why.push('Part '+m.part+' ('+L[m.conds[0]]+' vs '+L[m.conds[1]]+') was not told apart reliably: '+m.right+' of '+m.n+' correct, p = '+fmtP(m.p)+' (needs p < '+thr+').')});
+  let forward=null,branch=null,note=null;
+  const r=rng(seeded(s.seed+'|forward')),draws=[r(),r()],one=s.oneToldBranch||'skip';
+  // Only one part told apart, with the option on: the told part's condition (preferred, or a random pick if it had
+  // no preference and the difference check is on) is checked against a pre-set or random condition from the other pair.
+  if(why.length===1&&one!=='skip'){
+    const T=told(a)?a:b,U=T===a?b:a,ti=T.part-1,ui=U.part-1;
+    const fT=T.prefClear?{cond:T.winner,basis:'preferred'}:s.noPrefBranch==='check'?{cond:T.conds[draws[ti]<0.5?0:1],basis:'random',why:noPrefText(T)}:null;
+    if(!fT)why.push(noPrefText(T));
+    else{
+      const fU=one==='random'?{cond:U.conds[draws[ui]<0.5?0:1],basis:'random-untold'}:{cond:U.conds[one==='first'?0:1],basis:'fixed'};
+      fU.why=why[0];
+      forward={['part'+T.part]:fT,['part'+U.part]:fU};branch='partial';
+      note=why[0]+' '+L[fU.cond]+(fU.basis==='fixed'?' was taken from that pair, as set in advance.':' was picked at random from '+L[U.conds[0]]+' and '+L[U.conds[1]]+'.')
+        +(fT.basis==='random'?' '+noPrefText(T)+' '+L[fT.cond]+' was picked at random from '+L[T.conds[0]]+' and '+L[T.conds[1]]+'.':'')
+        +' The final part is a difference check only. It does not rank the conditions, and it does not mean the two conditions in the part that was not told apart sound the same.';
+      why.length=0;
+    }
+  }
+  else if(!why.length){
+    forward={};
+    [a,b].forEach((m,i)=>{
+      forward['part'+m.part]=m.prefClear?{cond:m.winner,basis:'preferred'}:{cond:m.conds[draws[i]<0.5?0:1],basis:'random',why:noPrefText(m)};
+    });
+    const allPref=forward.part1.basis==='preferred'&&forward.part2.basis==='preferred';
+    if(allPref)branch='preference';
+    else if(s.noPrefBranch==='check'){
+      branch='difference';
+      note=[a,b].filter(m=>forward['part'+m.part].basis==='random').map(m=>noPrefText(m)+' '+L[forward['part'+m.part].cond]+' was picked at random from '+L[m.conds[0]]+' and '+L[m.conds[1]]+'.').join(' ')
+        +' The final part is a difference check only. It does not rank the conditions, and it does not mean the two conditions in a part without a preference sound the same or are equally good.';
+    }else{[a,b].forEach(m=>{if(forward['part'+m.part].basis!=='preferred')why.push(noPrefText(m))});forward=null}
+  }
+  const brief=m=>({n:m.n,right:m.right,p:m.p,toldApart:told(m),winner:m.winner,prefClear:m.prefClear,pref:m.pref,pPref:m.pPref});
+  s.decision={threshold:thr,gate:s.gate,prefRule:s.prefRule,noPrefBranch:s.noPrefBranch,oneToldBranch:one,part1:brief(a),part2:brief(b),runFinal:!why.length,branch,forward,reason:why.join(' ')||null,note,decidedAt:new Date().toISOString()};
+  if(why.length){p3.status='skipped';p3.reason=why.join(' ')}
+  else{p3.status='run';p3.type=branch;p3.conds=[forward.part1.cond,forward.part2.cond];p3.basis=[forward.part1.basis,forward.part2.basis];p3.note=note;makeRounds(rec,3,p3.conds,0)}
+}
+
+/* ---------- statistics ---------- */
+const LNF=[0];for(let i=1;i<=2000;i++)LNF[i]=LNF[i-1]+Math.log(i);
+function tailAtLeast(k,n){if(n<=0||k<=0)return 1;if(k>n)return 0;let s=0;for(let i=k;i<=n;i++)s+=Math.exp(LNF[n]-LNF[i]-LNF[n-i]-n*Math.LN2);return Math.min(1,s)}
+function twoSided(k,n){if(n<=0)return 1;return Math.min(1,2*tailAtLeast(Math.max(k,n-k),n))}
+function wilson(k,n){if(!n)return null;const z=1.959964,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,c-h),Math.min(1,c+h)]}
+function criticalK(n,alpha=ALPHA){for(let k=0;k<=n;k++)if(tailAtLeast(k,n)<alpha)return k;return null}
+function plays(r,k){return r.plays?(r.plays[k]||0):0}
+function listen(r,k){return Number(r.listenSec?r.listenSec[k]:0)||0}
+function descWords(d){return d?DESCRIPTORS.filter(w=>d[w]>0).sort((x,y)=>d[y]-d[x]).map(w=>w+' '+d[w]).join('; '):''}
+// "Can't tell" / "No preference" answers and timeouts are left out of n; pConservative counts them as wrong.
+function summarizePart(rec,part){
+  const s=rec.session,P=s.parts[part-1],conds=P.conds,sc=rec.rounds.filter(r=>r.part===part&&r.phase==='scored'),done=sc.filter(isDone),ans=done.filter(r=>!r.timedOut);
+  const xs=ans.filter(r=>r.xChoice==='A'||r.xChoice==='B'),right=xs.filter(r=>r.xCorrect).length,n=xs.length,prefs=ans.filter(r=>r.preferredCond!=null);
+  const out={part,conds,status:P.status,reason:P.reason||null,type:P.type||null,basis:P.basis||null,note:P.note||null,planned:sc.length,done:done.length,timeouts:done.filter(r=>r.timedOut).length,
+    n,right,p:tailAtLeast(right,n),pConservative:tailAtLeast(right,done.length),ci:wilson(right,n),kCrit:criticalK(n,partAlpha(s,part)),noDiffX:ans.filter(r=>r.xChoice==='N').length,choseA:xs.filter(r=>r.xChoice==='A').length,
+    prefN:prefs.length,noPref:ans.filter(r=>r.prefChoice==='N').length,pref:{},pPref:1,winner:null,prefClear:false,prefCorrect:null,prefSlotA:0,pPrefSlot:1,desc:{}};
+  if(conds){
+    const [c1,c2]=conds,k1=prefs.filter(r=>r.preferredCond===c1).length;
+    out.pref={[c1]:k1,[c2]:prefs.length-k1};out.pPref=twoSided(k1,prefs.length);out.winner=k1*2>prefs.length?c1:k1*2<prefs.length?c2:null;
+    // "majority" (the original rule) = any winner; "sig" also needs the two-sided preference test below ALPHA.
+    out.prefClear=!!out.winner&&(s.prefRule!=='sig'||out.pPref<ALPHA);
+    const pc=prefs.filter(r=>r.xCorrect===true),kc=pc.filter(r=>r.preferredCond===c1).length;out.prefCorrect={n:pc.length,[c1]:kc,[c2]:pc.length-kc};
+    out.prefSlotA=prefs.filter(r=>r.prefChoice==='A').length;out.pPrefSlot=twoSided(out.prefSlotA,prefs.length);
+    // Question 3 words, counted for the condition the listener preferred in that round.
+    conds.forEach(c=>{const o={};DESCRIPTORS.forEach(w=>o[w]=0);prefs.filter(r=>r.preferredCond===c).forEach(r=>(r.descriptors||[]).forEach(w=>{if(w in o)o[w]++}));out.desc[c]=o});
+  }
+  // Bonferroni across clips: each clip's p is multiplied by the number of clips (capped at 1), i.e. tested at ALPHA/K.
+  const K=s.clips.length;out.alphaBonf=ALPHA/K;
+  out.byClip=s.clips.map((cl,k)=>{
+    const rs=ans.filter(r=>r.pair===k),x=rs.filter(r=>r.xChoice==='A'||r.xChoice==='B'),rt=x.filter(r=>r.xCorrect).length,p=tailAtLeast(rt,x.length),pr=rs.filter(r=>r.preferredCond!=null),k1=conds?pr.filter(r=>r.preferredCond===conds[0]).length:0,pp=twoSided(k1,pr.length);
+    return{clip:k+1,n:x.length,right:rt,p,pBonf:Math.min(1,p*K),sigBonf:x.length>0&&Math.min(1,p*K)<ALPHA,prefN:pr.length,pref1:k1,pref2:pr.length-k1,pPref:pp,pPrefBonf:Math.min(1,pp*K),sigPrefBonf:pr.length>0&&Math.min(1,pp*K)<ALPHA};
+  });
+  return out;
+}
+// An overall winner is only named after a preference final (never after a difference check).
+function overall(rec){
+  const s=rec.session,parts=[1,2,3].map(p=>summarizePart(rec,p)),f=parts[2],type=s.parts[2].type||null;
+  const finished=s.parts[2].status==='run'&&f.planned>0&&f.done===f.planned;
+  return{parts,finished,type,winner:finished&&!isCheck(type)&&f.prefClear?f.winner:null};
+}
+
+/* ---------- session lifecycle (UI) ---------- */
+function start(participant,email){
+  if(state.rec||!state.configured)return false;
+  const v=state.settings,c=state.check;
+  // Failures go back to home (not settings, which is behind the PIN) with a note for the operator.
+  const fail=msg=>{state.configured=false;updateHome();$('homeNotice').textContent=msg;$('homeNotice').classList.remove('hidden');show('home');return false};
+  if(!checkMatches(c,v)||!audio.ctx||audio.ctx.state==='closed')return fail('The test could not start because the saved audio is no longer available. The operator needs to open Settings and save again.');
+  audio.ctx.resume().catch(()=>{});
+  let rec;
+  try{rec=newSession(v,c,participant,email)}catch(err){return fail('The test could not start: a balanced round order couldn\'t be generated with these settings. The operator needs to try a different seed or number of rounds in Settings.')}
+  state.rec=rec;state.lastPart=0;state.lastPractice=false;state.lastPhase=null;state.awaitingFeedback=false;state.pendingEvent=null;
+  buildLevels();
+  const s=rec.session,hints=[];
+  if(s.requirement==='brief')hints.push('Listen to every sample before answering.');
+  if(s.requirement==='full')hints.push('Listen to every sample all the way through before answering.');
+  if(s.playMode==='on')hints.push('You can play each sample up to '+s.playLimit+' time'+(s.playLimit>1?'s':'')+'.');
+  if(s.sync)hints.push('When you switch samples, playback carries on from the same point.');
+  if(s.fullListen)hints.push('Each sample has to finish before you can play another.');
+  if(s.askDescriptors)hints.push('After choosing a preference you can pick words that describe the sample you preferred.');
+  $('instruction').innerHTML='Listen to <strong>A</strong>, <strong>B</strong> and <strong>X</strong>. X is identical to either A or B. Then answer the questions.'+(hints.length?'<br><span class="note" style="font-size:14px">'+esc(hints.join(' '))+'</span>':'');
+  $('xN').classList.toggle('hidden',!cantTellOn(s));$('pN').classList.toggle('hidden',!noPrefOn(s));
+  $('stopHint').textContent=stopHintText(s);
+  state.sessT0=performance.now();$('sessClock').textContent='';$('sessClock').classList.remove('low');$('timeNote').textContent='';$('timeNote').classList.add('hidden');
+  $('quitBox').classList.add('hidden');$('homeNotice').classList.add('hidden');
+  updateHome();show('test');
+  clearInterval(tickId);tickId=setInterval(()=>{updateUI();tickSession()},TICK_MS);
+  loadRound();saveInProgress();
+  return true;
+}
+// Whole-test clock, measured from the start of the first round. Soft: reminders only. Hard: countdown, then the test ends.
+// Doesn't fire while the quit box or PIN prompt has the round paused.
+function tickSession(){
+  const s=sess();if(!s||!state.current||!s.sessionLimit||s.sessionLimit==='off'||!(s.expectMin>0)||state.sessT0==null)return;
+  const left=s.expectMin*60-(performance.now()-state.sessT0)/1000;
+  const fmt=x=>{x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')},mins=Math.ceil(left/60);
+  let note='',warn=false;
+  if(s.sessionLimit==='hard'){
+    $('sessClock').textContent='Time left '+fmt(left);$('sessClock').classList.toggle('low',left<=60);
+    if(left<=0){if(isPaused())return;s.timeLimitReachedAt=new Date().toISOString();finishSession('time limit');return}
+    if(left<=60){note='Less than a minute left. The test will stop on its own when the time runs out.';warn=true}
+    else if(left<=300)note='About '+mins+' minutes left. The test will stop on its own when the time runs out.';
+  }else{
+    if(left<=0){if(!s.overTime){s.overTime=true;s.overTimeAt=new Date().toISOString()}note='You\'ve passed the expected '+s.expectMin+' minutes. Please keep going at a steady pace; every round still needs an answer.'}
+    else if(left<=300)note='About '+mins+' minute'+(mins>1?'s':'')+' of the expected test time left. Keep going at a steady pace.';
+  }
+  const tn=$('timeNote');if(tn.textContent!==note)tn.textContent=note;tn.classList.toggle('hidden',!note);tn.classList.toggle('low',warn);
+}
+$('begin').onclick=()=>{if(state.rec||!state.configured)return;$('participantName').value='';$('participantEmail').value='';$('nameError').classList.add('hidden');$('emailError').classList.add('hidden');show('nameEntry');$('participantName').focus()};
+$('nameBack').onclick=()=>{updateHome();show('home')};
+$('nameStart').onclick=()=>{
+  const name=$('participantName').value.trim(),email=$('participantEmail').value.trim(),emailOk=!email||EMAIL_RE.test(email);
+  $('nameError').classList.toggle('hidden',!!name);$('emailError').classList.toggle('hidden',emailOk);
+  if(!name){$('participantName').focus();return}
+  if(!emailOk){$('participantEmail').focus();return}
+  showIntro(name,email);
+};
+$('participantName').onkeydown=$('participantEmail').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('nameStart').click()}};
+// Older saved sessions have one combined allowNoDiff flag; newer ones set each answer separately.
+function cantTellOn(s){return s.allowCantTell!=null?!!s.allowCantTell:!!s.allowNoDiff}
+function noPrefOn(s){return s.allowNoPref!=null?!!s.allowNoPref:!!s.allowNoDiff}
+function stopHintText(s){
+  if(s.fullListen)return 'Each sample plays to the end before you can play another.';
+  if(s.sync)return 'Click the playing sample again (or press its key) to pause it. Switching samples carries on from the same point.';
+  return 'Click the playing sample again (or press its key) to stop it. The next play starts from the beginning.';
+}
+// "What to expect" screen between the name and the first round. Describes the structure and controls only,
+// never the conditions or what the differences might be, so it can't bias the listener.
+function introHTML(v){
+  const N=v.roundsPerPart,W=v.warmup,steps=[];
+  if(W>0)steps.push(['Practice',W+' round'+(W>1?'s':''),'Not scored. A chance to get used to the sounds and the controls'+(v.warmFeedback?'. You\'ll be told whether you picked X correctly.':'.')]);
+  steps.push(['Part 1',N+' rounds','Scored.']);
+  steps.push(['Part 2',N+' rounds','Scored, with different sounds from Part 1.']);
+  steps.push(['Part 3',N+' rounds','Scored. Only runs in some sessions. If it doesn\'t appear, that\'s normal.']);
+  steps.push(['Last step','a few minutes','Listen to the sounds once more and, if you like, write a short comment about what you heard. Optional.']);
+  const rules=[];
+  if(v.requirement==='brief')rules.push('You need to listen to all three samples (at least a couple of seconds each) before you can answer.');
+  if(v.requirement==='full')rules.push('You need to listen to all three samples all the way through before you can answer.');
+  if(v.playMode==='on')rules.push('Each sample can be played up to '+v.playLimit+' time'+(v.playLimit>1?'s':'')+' per round.');
+  if(v.timeMode==='on')rules.push('Each round has a time limit of '+v.timeLimit+' seconds, shown on screen.');
+  if(v.fullListen)rules.push('Each sample has to finish before you can play another.');
+  if(v.sync)rules.push('When you switch samples, playback carries on from the same point.');
+  return '<div class="panel"><h3>How the test is laid out</h3><ol class="steps">'+steps.map(x=>'<li><b>'+esc(x[0])+'</b><span class="cnt">'+esc(x[1])+'</span><span>'+esc(x[2])+'</span></li>').join('')+'</ol>'
+    +'<p class="note" style="font-size:14px">The test moves from one part to the next on its own. A large orange banner appears at the top of the screen whenever a new part starts, and the round counter at the top tells you where you are.</p>'
+    +(v.expectMin>0?'<p class="eta">'+(v.sessionLimit==='hard'?'The test has a time limit of '+v.expectMin+' minutes. A clock at the top of the screen shows the time left, and the test stops on its own when it runs out.'
+      :'The whole test should take roughly '+v.expectMin+' minutes.'+(v.sessionLimit==='soft'?' You\'ll get a reminder near the end of that time.':''))+'</p>':'')+'</div>'
+    +'<div class="panel"><h3>In every round</h3><ol>'
+    +'<li>Listen to the three samples <strong>A</strong>, <strong>B</strong> and <strong>X</strong>. X is an exact copy of either A or B.</li>'
+    +'<li><strong>Question 1: Which sample is X?</strong> Pick A or B'+(v.allowCantTell?', or <em>Can\'t tell</em> if you can\'t decide':'. If you\'re not sure, give your best guess')+'.</li>'
+    +'<li><strong>Question 2: Which do you prefer, A or B?</strong> There is no right or wrong answer'+(v.allowNoPref?'. Choose <em>No preference</em> if neither is better for you':'. If you\'re not sure, go with whichever you lean towards')+'.</li>'
+    +(v.askDescriptors?'<li><strong>Question 3 (optional):</strong> pick words that describe the sample you preferred. You can skip it.</li>':'')
+    +'<li>Press <strong>Confirm &amp; continue</strong> to go to the next round.</li></ol>'
+    +(rules.length?'<ul class="note" style="font-size:14px">'+rules.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>'
+    +'<div class="panel"><h3>Controls</h3><ul>'
+    +'<li><strong>Click a sample</strong> (A, B or X) to play it. '+esc(stopHintText(v))+'</li>'
+    +'<li>You can also use the <strong>arrow keys on your keyboard</strong>: <kbd>←</kbd> plays A, <kbd>↓</kbd> plays B, <kbd>→</kbd> plays X.</li>'
+    +'<li>You can listen to the samples as often as you like'+(v.playMode==='on'?', up to the limit above':'')+', in any order, before answering.</li>'
+    +'<li>Use <strong>Quit test</strong> at the top right only if you need to stop for good.</li></ul></div>';
+}
+function showIntro(name,email){
+  if(state.rec||!state.configured)return;
+  state.pendingParticipant={name,email};
+  $('introBody').innerHTML=introHTML(state.settings);
+  show('intro');
+}
+$('introBack').onclick=()=>show('nameEntry');
+$('introStart').onclick=()=>{const p=state.pendingParticipant;if(!p)return;state.pendingParticipant=null;start(p.name,p.email)};
+
+function loadRound(){
+  stopPlayback();stopTimer();
+  const s=sess(),r=state.rec.rounds[s.index];
+  state.current=r;state.awaitingFeedback=false;state.pendingEvent=null;audio.playhead=0;
+  r.presented=true;r.presentedAt=new Date().toISOString();
+  round={plays:{A:0,B:0,X:0},listen:{A:0,B:0,X:0},x:null,pref:null,desc:[],timeUp:false,onset:performance.now(),pausedMs:0,pauseStart:null};
+  // The next part starts straight away; a short note tells the listener the sounds have changed.
+  const newPart=state.lastPart!==0&&r.part!==state.lastPart,leftWarm=state.lastPhase==='warmup'&&r.phase==='scored',leftPractice=state.lastPractice&&!r.practiceAudio,firstPractice=r.phase==='warmup'&&r.partRound===1;
+  state.lastPart=r.part;state.lastPractice=!!r.practiceAudio;state.lastPhase=r.phase;
+  const note=newPart?'⚑ Part '+r.part+' has started. The sounds have changed; the questions are the same.'
+    :leftPractice?'⚑ Practice is over. Part 1 has started and your answers now count. These are new sounds, and the differences may be much smaller than in practice.'
+    :leftWarm?'⚑ Practice is over. Part 1 has started and your answers now count.'
+    :firstPractice?'Practice rounds: these are not scored. Use them to get used to the controls.':'';
+  $('partNote').textContent=note;
+  $('partNote').classList.toggle('hidden',!note);
+  // Every round starts at the top, so the round label and any part banner are seen even if the listener had scrolled down.
+  window.scrollTo(0,0);
+  $('roundLabel').textContent=r.phase==='warmup'?'Practice round '+r.partRound+' of '+s.warmup:'Part '+r.part+' · Round '+r.partRound+' of '+s.roundsPerPart;
+  $('progress').style.width=(r.phase==='warmup'?0:(r.partRound-1)/s.roundsPerPart*100)+'%';
+  ['xA','xB','xN','pA','pB','pN'].forEach(id=>$(id).classList.remove('selected'));
+  $('feedback').textContent='';$('feedback').className='feedback';
+  $('next').textContent='Confirm & continue';
+  $('timer').textContent='';$('timer').classList.remove('low');
+  status('Click A, B or X to listen.');
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  startTimer();updateUI();
+}
+function roundListen(){return{A:+round.listen.A.toFixed(3),B:+round.listen.B.toFixed(3),X:+round.listen.X.toFixed(3)}}
+function proceed(ev){
+  if(ev==='done'){showReflection();return}
+  // Save after loadRound so the round now on screen is marked presented if the page is closed.
+  loadRound();saveInProgress();
+}
+// After the last scored round: for each part that ran, the listener replays the two sounds
+// (still blind: no condition names) and writes why. Comments are stored in session.comments and saved as they type.
+function showReflection(){
+  const rec=state.rec;if(!rec)return;
+  stopPlayback();stopTimer();clearInterval(tickId);tickId=null;round=null;state.current=null;
+  const s=rec.session,K=s.clips.length;
+  const items=overall(rec).parts.filter(m=>m.conds&&m.status==='run'&&m.done>0).map(m=>{
+    const tied=!m.winner,a=tied?m.conds[0]:m.winner,b=m.conds.find(c=>c!==a);
+    // Each condition keeps one listener-facing number (Sound 1–4) across every part, so a final part that reuses
+    // earlier sounds is recognisable. Shown only after all scored rounds, so it can't affect the ABX answers.
+    return{part:m.part,finalType:m.part===3?m.type:null,conds:[a,b],labels:{first:'Sound '+a,second:'Sound '+b},preferred:tied?null:a,other:tied?null:b,tied,votes:tied?null:{preferred:m.pref[a],other:m.pref[b]},text:'',plays:{first:0,second:0}};
+  });
+  if(!items.length){finishSession('complete');return}
+  s.comments=items;
+  const clipSel=p=>K>1?'<label class="label" for="rclip'+p+'" style="margin-top:8px">Clip</label><select id="rclip'+p+'" style="max-width:160px">'+s.clips.map((c,k)=>'<option value="'+k+'">Clip '+(k+1)+'</option>').join('')+'</select>':'';
+  $('reflectList').innerHTML=items.map(it=>{
+    const p=it.part,title=p===3?(isCheck(it.finalType)?'Final part: one sound from Part 1 and one from Part 2':'Final part: your favourites from Parts 1 and 2'):'Part '+p;
+    const n1=it.labels.first,n2=it.labels.second;
+    let intro=it.tied?'In this part you had no overall preference between '+n1+' and '+n2+'.':'In this part you preferred '+n1+' over '+n2+' in '+it.votes.preferred+' of '+(it.votes.preferred+it.votes.other)+' rounds where you chose one.';
+    if(p===3){const f1=it.conds.find(c=>c<=2),f2=it.conds.find(c=>c>=3);intro+=' These are sounds you already heard: Sound '+f1+' from Part 1 and Sound '+f2+' from Part 2.'}
+    const l1='▶ '+n1+(it.tied?'':' (your preferred)'),l2='▶ '+n2+(it.tied?'':' (the other one)');
+    const q=it.tied?'Did you notice any difference between '+n1+' and '+n2+'? Describe it.':'What do you prefer about '+n1+', and why?';
+    return '<div class="panel" style="text-align:left"><h3>'+esc(title)+'</h3><p class="note">'+esc(intro)+'</p>'+clipSel(p)
+      +'<div class="actions" style="margin:12px 0"><button class="btn neutral rplay" data-part="'+p+'" data-which="first">'+l1+'</button><button class="btn neutral rplay" data-part="'+p+'" data-which="second">'+l2+'</button></div>'
+      +'<label class="label" for="why'+p+'">'+esc(q)+'</label><textarea class="why" id="why'+p+'" maxlength="2000"></textarea></div>';
+  }).join('');
+  $('reflectList').querySelectorAll('.rplay').forEach(b=>b.onclick=()=>playReview(b));
+  items.forEach(it=>{const t=$('why'+it.part);t.oninput=()=>{it.text=t.value.trim()};t.onchange=()=>saveInProgress()});
+  show('reflect');saveInProgress();
+}
+function stopReview(){const act=audio.active;if(!act||act.key!=='R')return;audio.active=null;act.btn.classList.remove('playing');stopActive(act,audio.ctx.currentTime+0.005)}
+function playReview(btn){
+  const ctx=audio.ctx,s=sess();if(!ctx||!s||!s.comments)return;
+  if(ctx.state!=='running'){if(audio.resuming)return;audio.resuming=true;startAudio().then(ok=>{audio.resuming=false;if(ok)playReview(btn)});return}
+  const it=s.comments.find(x=>x.part===+btn.dataset.part);if(!it)return;
+  const same=audio.active&&audio.active.btn===btn;
+  if(audio.active){if(audio.active.key==='R')stopReview();else stopPlayback()}
+  if(same)return;
+  const sel=$('rclip'+it.part),pair=sel?+sel.value:0,which=btn.dataset.which,cond=which==='first'?it.conds[0]:it.conds[1];
+  const buf=state.check.clips[pair].files[cond].buffer,when=ctx.currentTime+LEAD,src=ctx.createBufferSource(),fade=ctx.createGain();
+  src.buffer=buf;fade.gain.setValueAtTime(0,when);fade.gain.linearRampToValueAtTime(1,when+FADE);
+  src.connect(fade);fade.connect(audio.levels[pair][cond]);src.start(when);
+  const na={key:'R',btn,src,fade,t0:when,offset:0,duration:buf.duration,endAt:when+buf.duration};
+  src.onended=()=>{if(audio.active!==na)return;audio.active=null;btn.classList.remove('playing');setTimeout(()=>{try{src.disconnect();fade.disconnect()}catch(e){}},300)};
+  audio.active=na;btn.classList.add('playing');it.plays[which]++;
+}
+$('reflectDone').onclick=()=>{
+  const s=sess();if(!s||!s.comments)return;
+  stopReview();s.comments.forEach(it=>{const t=$('why'+it.part);if(t)it.text=t.value.trim()});
+  finishSession('complete');
+};
+function finishSession(stat){
+  const rec=state.rec;if(!rec)return;
+  stopReview();stopPlayback();stopTimer();clearInterval(tickId);tickId=null;$('quitBox').classList.add('hidden');
+  const s=rec.session;s.status=stat;s.completedAt=new Date().toISOString();
+  if(s.parts[2].status==='pending'){s.parts[2].status='not reached';s.parts[2].reason='The session ended before Parts 1 and 2 were finished.'}
+  if(stat==='complete')$('progress').style.width='100%';
+  const saved=saveHistory(rec);storeDel(INPROGRESS_KEY);
+  // Settings stay saved so the next participant can press Begin test without the operator.
+  state.viewRecord=rec;state.rec=null;state.current=null;round=null;state.awaitingFeedback=false;state.pendingEvent=null;state.lastPart=0;state.lastPractice=false;
+  // autoDownload is 'csv' | 'both' | 'json' | 'off' (true from older saved settings means JSON).
+  const save=s.autoDownload===true||s.autoDownload==='on'?'json':(s.autoDownload||'off');
+  if(save==='json'||save==='both')download(recordFilename(rec,'json'),JSON.stringify(rec,null,2),'application/json');
+  if(save==='csv'||save==='both'){const csv=buildCsv(rec),name=recordFilename(rec,'csv');setTimeout(()=>download(name,csv,'text/csv'),save==='both'?400:0)}
+  updateHome();
+  const note=saved?'The session is saved in this browser\'s history.':'Browser storage is full or unavailable, so the session was NOT saved to history. Open View results and export it now.';
+  const fsave=s.folderSave||'off',noteEl=stat==='complete'||stat==='time limit'?$('historySaveStatus'):$('homeNotice');
+  if(fsave!=='off')saveRecordToFolder(rec,fsave,save).then(msg=>{if(msg)noteEl.textContent+=' '+msg});
+  state.sessT0=null;$('timeNote').classList.add('hidden');$('sessClock').textContent='';
+  $('completeSub').textContent=stat==='time limit'?'Time\'s up: the test has ended. Thank you for taking part. Press Done so the next participant can begin.':'You\'ve finished the test. Press Done so the next participant can begin.';
+  if(stat==='complete'||stat==='time limit'){$('completeTime').textContent='Time taken: '+fmtDur(totalSec(s));$('historySaveStatus').textContent=note;$('historySaveStatus').classList.toggle('warn',!saved);show('complete')}
+  else{$('homeNotice').textContent='The test was stopped. Partial results are marked "aborted". '+note;$('homeNotice').classList.remove('hidden');show('home')}
+}
+function saveInProgress(){if(state.rec)storeSet(INPROGRESS_KEY,JSON.stringify(state.rec))}
+function recordFilename(rec,ext){return safeFilename(rec.session.testName)+'_'+safeFilename(rec.session.participant,'participant')+'_'+stamp(rec.session.completedAt||rec.session.date)+'.'+ext}
+
+/* ---------- timer (pausable, drift-free) ---------- */
+function startTimer(){stopTimer();if(sess().timeMode!=='on'){$('timer').textContent='';return}timer.deadline=performance.now()+sess().timeLimit*1000;timer.running=true;timer.id=setInterval(renderTimer,200);renderTimer()}
+function renderTimer(){if(!timer.running||timer.paused)return;const left=timer.deadline-performance.now(),s=Math.max(0,Math.ceil(left/1000));$('timer').textContent='Time remaining: '+s+' s';$('timer').classList.toggle('low',s<=5);if(left<=0){stopTimer();timeoutRound()}}
+function stopTimer(){clearInterval(timer.id);timer.id=null;timer.running=false;timer.paused=false}
+function pauseRound(){if(round&&round.pauseStart==null)round.pauseStart=performance.now();if(timer.running&&!timer.paused){timer.remaining=timer.deadline-performance.now();timer.paused=true;clearInterval(timer.id);$('timer').textContent='Paused'}updateUI()}
+function resumeRound(){if(round&&round.pauseStart!=null){round.pausedMs+=performance.now()-round.pauseStart;round.pauseStart=null}if(timer.running&&timer.paused){timer.deadline=performance.now()+timer.remaining;timer.paused=false;timer.id=setInterval(renderTimer,200);renderTimer()}updateUI()}
+function isPaused(){return !!(round&&round.pauseStart!=null)}
+function elapsedMs(){return performance.now()-round.onset-round.pausedMs-(round.pauseStart!=null?performance.now()-round.pauseStart:0)}
+// When the round clock runs out, listening stops and the round stays on screen until an answer is confirmed.
+function timeoutRound(){
+  const r=state.current;if(!r||!round||!state.rec||state.awaitingFeedback)return;
+  round.timeUp=true;stopPlayback();
+  $('timer').textContent='Time\'s up: make your selection';$('timer').classList.add('low');
+  status('Time\'s up. Listening is over: answer both questions and press Confirm & continue.',true);
+  updateUI();
+}
+
+/* ---------- playback engine (Web Audio only, sample-accurate) ---------- */
+function condFor(key){const r=state.current;return key==='A'?r.condA:key==='B'?r.condB:r.xCond}
+// Practice rounds with separate files read from the practice pair; every other round from its clip.
+function roundFiles(r){const s=sess();return r.practiceAudio?s.practiceClip.files:s.clips[r.pair].files}
+function roundBuffer(r,cond){return(r.practiceAudio?state.check.practice:state.check.clips[r.pair]).files[cond].buffer}
+function roundLevel(r,cond){return r.practiceAudio?audio.practiceLevels[cond]:audio.levels[r.pair][cond]}
+// Budgets and thresholds use the same reference durations for A, B and X in a round, so the counters can't reveal which file X is.
+function roundDur(){const r=state.current,f=roundFiles(r),a=f[r.condA].durationSec,b=f[r.condB].durationSec;return{ref:Math.max(a,b),min:Math.min(a,b)}}
+function positionAt(act,t){return Math.min(act.duration,act.offset+Math.max(0,Math.min(t,act.endAt)-act.t0))}
+function liveListen(k){const act=audio.active;let v=round?round.listen[k]:0;if(act&&act.key===k&&audio.ctx)v+=Math.max(0,positionAt(act,audio.ctx.currentTime)-act.offset);return v}
+function remaining(k){const s=sess();return s&&s.playMode==='on'?s.playLimit*roundDur().ref-liveListen(k):Infinity}
+function heard(k){const s=sess();if(s.requirement==='none')return true;const md=roundDur().min,need=s.requirement==='full'?md*FULL_FRACTION:Math.min(BRIEF_SECONDS,md*FULL_FRACTION);return liveListen(k)>=need-1e-3}
+function requirementMet(){return['A','B','X'].every(heard)}
+function answersAllowed(){if(round&&round.timeUp)return true;return requirementMet()&&!(sess().fullListen&&audio.active)}
+function stopActive(act,when){
+  const pos=positionAt(act,when);
+  if(round)round.listen[act.key]+=Math.max(0,pos-act.offset);
+  act.src.onended=null;
+  const g=act.fade.gain;
+  try{if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(when);else{g.cancelScheduledValues(when);g.setValueAtTime(when<=act.t0?0:Math.min(1,(when-act.t0)/FADE),when)}g.linearRampToValueAtTime(0,when+FADE)}catch(e){}
+  try{act.src.stop(when+FADE)}catch(e){}
+  setTimeout(()=>{try{act.src.disconnect();act.fade.disconnect()}catch(e){}},(LEAD+FADE)*1000+300);
+  return pos;
+}
+function buildLevels(){
+  const old=(audio.levels||[]).concat(audio.practiceLevels?[audio.practiceLevels]:[]);
+  old.forEach(l=>Object.values(l).forEach(n=>{try{n.disconnect()}catch(e){}}));
+  const mk=f=>{const g=audio.ctx.createGain();g.gain.value=Math.pow(10,(f.gainDb||0)/20);g.connect(audio.ctx.destination);return g};
+  audio.levels=state.check.clips.map(cl=>{const l={};CONDS.forEach(c=>{l[c]=mk(cl.files[c])});return l});
+  audio.practiceLevels=state.check.practice?{1:mk(state.check.practice.files[1]),2:mk(state.check.practice.files[2])}:null;
+}
+// Chrome can leave resume() pending forever (e.g. the output device changed or can't open at the requested rate).
+// Wait RESUME_MS, then replace the context once with one at the device's default rate. Decoded buffers work in any context.
+function resumeWithin(ctx){return Promise.race([ctx.resume().then(()=>ctx.state==='running',()=>false),new Promise(res=>setTimeout(()=>res(ctx.state==='running'),RESUME_MS))])}
+function rebuildContext(){
+  const old=audio.ctx;stopPlayback();
+  const ctx=new AC({latencyHint:'interactive'});
+  watchContext(ctx);
+  audio.ctx=ctx;audio.requestedRate=null;audio.cache.clear();buildLevels();
+  try{old.close()}catch(e){}
+  if(sess()){sess().audio.contextRate=ctx.sampleRate;sess().audio.contextRebuilt=true}
+  return ctx;
+}
+function startAudio(){return resumeWithin(audio.ctx).then(ok=>ok||resumeWithin(rebuildContext())).catch(()=>false)}
+function stopPlayback(){const act=audio.active;if(!act)return;audio.active=null;const pos=stopActive(act,audio.ctx.currentTime+0.005);audio.playhead=pos>=act.duration-MIN_REMAINING?0:pos;updateUI()}
+function naturalEnd(act){
+  if(audio.active!==act)return;
+  audio.active=null;
+  const pos=positionAt(act,act.endAt);
+  if(round)round.listen[act.key]+=Math.max(0,pos-act.offset);
+  audio.playhead=act.limited&&pos<act.duration-MIN_REMAINING?pos:0;
+  setTimeout(()=>{try{act.src.disconnect();act.fade.disconnect()}catch(e){}},300);
+  status(act.limited?'You\'ve reached the listening limit for sample '+act.key+'.':'Sample '+act.key+' finished. Click a sample to listen again.',act.limited);
+  updateUI();
+}
+function playKey(key){
+  const s=sess(),r=state.current,ctx=audio.ctx;
+  if(!s||!r||!round||!ctx||isPaused())return;
+  if(round.timeUp&&!state.awaitingFeedback){status('Time\'s up: listening is over. Make your selection and press Confirm & continue.',true);return}
+  if(ctx.state!=='running'){
+    if(audio.resuming)return;audio.resuming=true;status('Starting audio…');
+    startAudio().then(ok=>{audio.resuming=false;if(ok)playKey(key);else status('Audio output could not start. Check that your speakers or headphones are connected and selected in Windows, then click again.',true)});
+    return;
+  }
+  const act=audio.active;
+  if(act&&s.fullListen){status(act.key===key?'Please wait for the sample to finish.':'Please wait for the current sample to finish before switching.',true);return}
+  if(act&&act.key===key){stopPlayback();status(s.sync?'Paused. Click a sample to carry on from the same point.':'Playback stopped. Click a sample to listen again.');return}
+  const rem=remaining(key);
+  if(rem<=MIN_REMAINING){status('You\'ve reached the listening limit for sample '+key+'.',true);return}
+  const cond=condFor(key),buf=roundBuffer(r,cond),when=ctx.currentTime+LEAD;
+  let offset=0;
+  if(s.sync)offset=act?positionAt(act,when):audio.playhead;
+  if(offset>=buf.duration-MIN_REMAINING)offset=0;
+  if(act){audio.active=null;stopActive(act,when)}
+  const src=ctx.createBufferSource(),fade=ctx.createGain();
+  src.buffer=buf;
+  fade.gain.setValueAtTime(0,when);fade.gain.linearRampToValueAtTime(1,when+FADE);
+  let len=buf.duration-offset,limited=false;
+  if(Number.isFinite(rem)&&rem<len){len=rem;limited=true;fade.gain.setValueAtTime(1,Math.max(when+FADE,when+len-FADE));fade.gain.linearRampToValueAtTime(0,when+len)}
+  src.connect(fade);fade.connect(roundLevel(r,cond));
+  src.start(when,offset);if(limited)src.stop(when+len);
+  const na={id:++audio.serial,key,cond,src,fade,t0:when,offset,duration:buf.duration,endAt:when+len,limited};
+  src.onended=()=>naturalEnd(na);
+  audio.active=na;round.plays[key]++;
+  status('Playing sample '+key+'.'+(s.fullListen?'':' Click it again to '+(s.sync?'pause':'stop')+'.'));updateUI();
+}
+['A','B','X'].forEach(k=>$(k).onclick=()=>playKey(k));
+// Keyboard: ← plays A, ↓ plays B, → plays X.
+document.addEventListener('keydown',e=>{
+  const k={ArrowLeft:'A',ArrowDown:'B',ArrowRight:'X'}[e.key];
+  if(!k||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(!state.rec||$('test').classList.contains('hidden')||!$('pinModal').classList.contains('hidden')||!$('quitBox').classList.contains('hidden'))return;
+  e.preventDefault();
+  if(e.repeat||$(k).disabled)return;
+  playKey(k);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&audio.active&&audio.active.key==='R'){stopReview();return}if(document.hidden&&audio.active){stopPlayback();status('Playback stopped because the page was hidden. Click a sample to continue.',true)}});
+
+function updateUI(){
+  const s=sess();if(!s||!round||!state.current)return;
+  const act=audio.active,paused=isPaused(),ref=roundDur().ref;
+  ['A','B','X'].forEach(k=>{
+    const b=$(k),playing=!!(act&&act.key===k),lim=s.playMode==='on';
+    b.classList.toggle('playing',playing);
+    b.disabled=paused||(round.timeUp&&!state.awaitingFeedback)||(lim&&!playing&&remaining(k)<=MIN_REMAINING);
+    const parts=[];
+    if(playing)parts.push(s.fullListen?'playing':'playing · click to '+(s.sync?'pause':'stop'));else if(s.requirement!=='none'&&heard(k))parts.push('✓ heard');
+    if(lim)parts.push(Math.min(s.playLimit,liveListen(k)/ref).toFixed(1)+' / '+s.playLimit+' plays');
+    $('state'+k).textContent=parts.join(' · ');
+  });
+  const allowed=answersAllowed(),lock=!allowed||state.awaitingFeedback||paused;
+  ['xA','xB','xN','pA','pB','pN'].forEach(id=>$(id).disabled=lock);
+  // Question 3 only appears once A or B is chosen as preferred; it is optional and never blocks Confirm.
+  const showQ3=!!s.askDescriptors&&(round.pref==='A'||round.pref==='B');
+  $('q3').classList.toggle('hidden',!showQ3);
+  if(showQ3)$('q3Text').textContent='How would you describe sample '+round.pref+', the one you preferred?';
+  DESCRIPTORS.forEach(w=>{const b=$('d_'+w),on=round.desc.includes(w);b.disabled=lock;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});
+  $('next').disabled=paused||(state.awaitingFeedback?false:!(round.x&&round.pref&&allowed));
+}
+function choose(q,k){
+  if(!state.current||!round||state.awaitingFeedback||isPaused())return;
+  if(!answersAllowed()){status(sess().fullListen&&audio.active?'Let the current sample finish before answering.':'Listen to every sample before answering.',true);return}
+  // Words describe the preferred sample, so they are cleared when the preference changes.
+  if(q==='pref'&&round.pref!==k)round.desc=[];
+  round[q]=k;const pre=q==='x'?'x':'p';
+  ['A','B','N'].forEach(z=>$(pre+z).classList.toggle('selected',k===z));
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  updateUI();
+}
+function toggleDesc(w){
+  if(!state.current||!round||state.awaitingFeedback||isPaused()||!answersAllowed())return;
+  if(!(round.pref==='A'||round.pref==='B'))return;
+  const i=round.desc.indexOf(w);if(i<0)round.desc.push(w);else round.desc.splice(i,1);
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  updateUI();
+}
+$('descs').innerHTML=DESCRIPTORS.map(w=>'<button class="desc" type="button" id="d_'+w+'" aria-pressed="false">'+w+'</button>').join('');
+DESCRIPTORS.forEach(w=>$('d_'+w).onclick=()=>toggleDesc(w));
+$('xA').onclick=()=>choose('x','A');$('xB').onclick=()=>choose('x','B');$('xN').onclick=()=>{if(sess()&&cantTellOn(sess()))choose('x','N')};
+$('pA').onclick=()=>choose('pref','A');$('pB').onclick=()=>choose('pref','B');$('pN').onclick=()=>{if(sess()&&noPrefOn(sess()))choose('pref','N')};
+$('next').onclick=()=>{
+  const r=state.current;if(!r||!round||isPaused())return;
+  if(state.awaitingFeedback){const ev=state.pendingEvent;state.awaitingFeedback=false;state.pendingEvent=null;proceed(ev);return}
+  if(!round.x||!round.pref||!answersAllowed())return;
+  stopTimer();stopPlayback();
+  const ev=submitRound(state.rec,{x:round.x,pref:round.pref,desc:round.desc,overTime:round.timeUp,responseMs:Math.round(elapsedMs()),plays:round.plays,listenSec:roundListen()});
+  if(r.phase==='warmup'&&sess().warmFeedback){
+    state.awaitingFeedback=true;state.pendingEvent=ev;
+    $('feedback').textContent=(r.xChoice==='N'?'':(r.xCorrect?'Correct':'Not quite')+': ')+'X was '+r.xMatches+'. You can listen again before continuing.';
+    $('feedback').className='feedback'+(r.xChoice==='N'?'':r.xCorrect?' good':' bad');
+    $('next').textContent='Continue';updateUI();return;
+  }
+  proceed(ev);
+};
+$('quit').onclick=()=>{if(!state.rec)return;stopPlayback();pauseRound();requirePin('Enter the operator PIN to stop the test.',()=>{$('quitBox').classList.remove('hidden');$('cancelQuit').focus()},resumeRound)};
+$('cancelQuit').onclick=()=>{$('quitBox').classList.add('hidden');resumeRound()};
+$('confirmQuit').onclick=()=>finishSession('aborted');
+window.addEventListener('beforeunload',e=>{if(state.rec&&!state.selfTesting){e.preventDefault();e.returnValue=''}});
+document.addEventListener('contextmenu',e=>{if(state.rec)e.preventDefault()});
+
+/* ---------- history ---------- */
+function validRecord(r){return !!(r&&typeof r==='object'&&r.session&&typeof r.session==='object'&&typeof r.session.id==='string'&&Array.isArray(r.rounds)&&Array.isArray(r.session.parts)&&Array.isArray(r.session.clips))}
+function readHistory(){try{const p=JSON.parse(storeGet(HISTORY_KEY)||'[]');return Array.isArray(p)?p.filter(validRecord):[]}catch(e){return[]}}
+function writeHistory(all){return storeSet(HISTORY_KEY,JSON.stringify(all))}
+function saveHistory(rec){const all=readHistory().filter(x=>x.session.id!==rec.session.id);all.unshift(rec);return writeHistory(all)}
+function recoverInterrupted(){
+  const raw=storeGet(INPROGRESS_KEY);if(!raw)return false;
+  let rec=null;try{rec=JSON.parse(raw)}catch(e){}
+  if(!validRecord(rec)){storeDel(INPROGRESS_KEY);return false}
+  rec.session.status='interrupted';rec.session.interruptionDetectedAt=new Date().toISOString();
+  if(rec.session.parts[2].status==='pending'){rec.session.parts[2].status='not reached';rec.session.parts[2].reason='The session ended before Parts 1 and 2 were finished.'}
+  if(saveHistory(rec)){storeDel(INPROGRESS_KEY);return true}
+  return false;
+}
+function recStatus(s){return s.status||(s.completedAt?'complete':'unknown')}
+function limitText(s){
+  const l=s.sessionLimit||'off';if(l==='off')return 'Off';
+  if(l==='hard')return 'Hard, '+s.expectMin+' min'+(s.timeLimitReachedAt?' (reached: test stopped at '+fmtDate(s.timeLimitReachedAt)+')':' (not reached)');
+  return 'Soft, '+s.expectMin+' min'+(s.overTime?' (went over time at '+fmtDate(s.overTimeAt)+')':' (finished within time)');
+}
+function historyLine(rec){
+  const o=overall(rec),L=rec.session.conditions;
+  const bits=o.parts.filter(m=>m.conds&&m.done).map(m=>(m.part===3?'Final'+(isCheck(m.type)?' ('+checkLabel(m.type)+')':''):'Part '+m.part)+' '+m.right+'/'+m.n+' correct, '+(m.winner?'prefers '+L[m.winner]:'tied'));
+  if(rec.session.parts[2].status==='skipped')bits.push('no final part');
+  if(o.winner)bits.push('overall: '+L[o.winner]);
+  return bits.join(' · ')||'no scored answers';
+}
+function renderHistory(from){
+  state.historyFrom=from||'home';
+  const all=readHistory(),list=$('historyList');
+  if(!all.length){list.innerHTML='<p class="note">No sessions are saved in this browser.</p>';show('history');return}
+  list.innerHTML=all.map((rec,i)=>{const s=rec.session,st=recStatus(s);let line='';try{line=historyLine(rec)}catch(e){}
+    return '<div class="history-item"><div class="actions" style="justify-content:space-between"><h3>'+esc(s.testName||'Untitled')+'</h3><span class="tag '+(st==='complete'?'ok':'bad')+'">'+esc(st)+'</span></div><p class="note">'+esc(s.participant)+(s.participantEmail?' ('+esc(s.participantEmail)+')':'')+' · '+esc(fmtDate(s.completedAt||s.date))+(totalSec(s)!=null?' · '+esc(fmtDur(totalSec(s))):'')+(line?' · '+esc(line):'')+'</p><div class="actions"><button class="btn neutral small" data-act="view" data-i="'+i+'">View</button><button class="btn ghost small" data-act="json" data-i="'+i+'">JSON</button><button class="btn ghost small" data-act="csv" data-i="'+i+'">CSV</button><button class="btn ghost small" data-act="del" data-i="'+i+'">Delete</button></div></div>'}).join('');
+  list.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    const rec=all[+b.dataset.i],act=b.dataset.act;if(!rec)return;
+    if(act==='view')renderResults(rec);
+    else if(act==='json')download(recordFilename(rec,'json'),JSON.stringify(rec,null,2),'application/json');
+    else if(act==='csv')download(recordFilename(rec,'csv'),buildCsv(rec),'text/csv');
+    else if(act==='del'&&confirm('Delete the session for "'+(rec.session.participant||'')+'"? This can\'t be undone.')){if(!writeHistory(readHistory().filter(x=>x.session.id!==rec.session.id)))alert('History could not be updated in this browser.');renderHistory(state.historyFrom)}
+  });
+  show('history');
+}
+$('downloadHistory').onclick=()=>download('abx4-history_'+stamp()+'.json',JSON.stringify(readHistory(),null,2),'application/json');
+// New columns are added at the end so existing spreadsheets that read the original columns keep working.
+function summaryRows(){
+  const head=['session_id','started','completed','status','test_name','participant','condition1','condition2','condition3','condition4','clips','rounds_per_part','final_rule'];
+  [1,2,3].forEach(p=>head.push('part'+p+'_conditions','part'+p+'_status','part'+p+'_answered','part'+p+'_correct','part'+p+'_p','part'+p+'_told_apart','part'+p+'_votes_first','part'+p+'_votes_second','part'+p+'_pref_p','part'+p+'_preferred'));
+  head.push('part1_comment','part2_comment','part3_comment','final_part_note','overall_preferred','seed');
+  head.push('participant_email','preference_rule','no_preference_rule','final_part_type','part1_taken_forward','part2_taken_forward','final_part_difference_note','practice_sounds');
+  [1,2,3].forEach(p=>head.push('part'+p+'_words_first','part'+p+'_words_second'));
+  head.push('total_time_s','total_time','time_in_rounds_s');
+  const lines=[head.join(',')];
+  readHistory().forEach(rec=>{let o;try{o=overall(rec)}catch(e){return}const s=rec.session,L=s.conditions,p3=s.parts[2];
+    const row=[s.id,s.date||'',s.completedAt||'',recStatus(s),s.testName,s.participant,L[1],L[2],L[3],L[4],s.clips.length,s.roundsPerPart,gateText(s)];
+    o.parts.forEach(m=>{if(!m.conds){row.push('',m.status,'','','','','','','','');return}row.push(L[m.conds[0]]+' vs '+L[m.conds[1]],m.status,m.n,m.right,+m.p.toFixed(6),m.n>0&&m.p<partAlpha(s,m.part),m.pref[m.conds[0]],m.pref[m.conds[1]],+m.pPref.toFixed(6),m.winner?L[m.winner]:'tie')});
+    [1,2,3].forEach(p=>{const c=Array.isArray(s.comments)?s.comments.find(x=>x.part===p):null;row.push(c?flatText(c.text):'')});
+    row.push(p3.reason||'',o.winner?L[o.winner]:'',s.seed||'');
+    const fw=k=>{const d=s.decision&&s.decision.forward&&s.decision.forward[k];return d?L[d.cond]+' ('+basisText(d.basis)+')':''};
+    row.push(s.participantEmail||'',prefRuleText(s),noPrefBranchText(s),p3.status==='run'?finalTypeText(p3.type||'preference'):'',fw('part1'),fw('part2'),p3.note||'',s.practiceClip?'separate: '+s.practiceClip.files[1].name+' / '+s.practiceClip.files[2].name:'same as Part 1');
+    o.parts.forEach(m=>{if(!m.conds){row.push('','');return}row.push(descWords(m.desc[m.conds[0]]),descWords(m.desc[m.conds[1]]))});
+    const ts=totalSec(s);row.push(ts!=null?Math.round(ts):'',fmtDur(ts),+roundsSec(rec).toFixed(1));
+    lines.push(row.map(csvCell).join(','))});
+  return lines.join('\r\n');
+}
+$('downloadSummary').onclick=()=>download('abx4-summary_'+stamp()+'.csv',summaryRows(),'text/csv');
+$('clearHistory').onclick=()=>{if(!confirm('Delete ALL saved history in this browser? Download it first if you need it. This can\'t be undone.'))return;storeDel(HISTORY_KEY);if(storeGet(HISTORY_KEY))alert('Saved history could not be cleared in this browser.');renderHistory(state.historyFrom)};
+
+/* ---------- results ---------- */
+function onOff(b,on,off){return b===undefined?'—':b?on:off}
+function partTitle(p){return p===3?'Final part':'Part '+p}
+function prefBar(m,L){
+  const [c1,c2]=m.conds,a=m.pref[c1]||0,b=m.pref[c2]||0,nn=m.noPref,t=a+b+nn;
+  if(!t)return '<p class="note">No preference answers.</p>';
+  const w=x=>(x/t*100).toFixed(1)+'%';
+  return '<div class="bar" role="img" aria-label="'+esc(L[c1]+' '+a+', '+L[c2]+' '+b+(nn?', no preference '+nn:''))+'">'+(a?'<div class="c1" style="width:'+w(a)+'">'+a+'</div>':'')+(nn?'<div class="cn" style="width:'+w(nn)+'">'+nn+'</div>':'')+(b?'<div class="c2" style="width:'+w(b)+'">'+b+'</div>':'')+'</div>'
+    +'<div class="barlegend"><span><i class="c1"></i>'+esc(L[c1])+': '+a+'</span>'+(nn?'<span><i class="cn"></i>No preference: '+nn+'</span>':'')+'<span><i class="c2"></i>'+esc(L[c2])+': '+b+'</span></div>';
+}
+function prefSentence(m,L){
+  if(!m.prefN)return 'No preference votes.';
+  if(!m.winner)return 'No preference: the votes were tied '+m.pref[m.conds[0]]+'–'+m.pref[m.conds[1]]+'.';
+  const lo=m.conds.find(c=>c!==m.winner);
+  return '<strong>Preferred: '+esc(L[m.winner])+'</strong> ('+m.pref[m.winner]+'–'+m.pref[lo]+'; '+(m.pPref<ALPHA?'a clear preference, p = '+fmtP(m.pPref):'a majority, but not statistically significant, p = '+fmtP(m.pPref))+').';
+}
+function descLine(m,L){
+  if(!m.conds||!m.desc)return '';
+  const any=m.conds.some(c=>DESCRIPTORS.some(w=>(m.desc[c]||{})[w]>0));if(!any)return '';
+  return '<p class="q">Words for the preferred sample</p><p style="font-size:14px;margin:0">'+m.conds.map(c=>esc(L[c])+': '+esc(descWords(m.desc[c]).replace(/; /g,', ')||'—')).join('<br>')+'</p>';
+}
+function partCard(m,s){
+  const L=s.conditions,thr=partAlpha(s,m.part),title=m.part===3&&isCheck(m.type)?'Final part · '+checkLabel(m.type):partTitle(m.part);
+  if(!m.conds||m.status!=='run'){
+    const label=m.conds?esc(L[m.conds[0]])+' vs '+esc(L[m.conds[1]]):'A condition from Part 1 vs one from Part 2';
+    return '<div class="card skip"><span class="label">'+title+'</span><h3>'+label+'</h3><p><span class="badge na">Not run</span></p><p class="note" style="font-size:14px">'+esc(m.reason||(m.status==='pending'?'Waiting for Parts 1 and 2.':''))+'</p></div>';
+  }
+  const told=m.n>0&&m.p<thr,acc=m.n?m.right/m.n*100:0;
+  const picks=m.part===3&&Array.isArray(m.basis)?m.conds.map((c,i)=>m.basis[i]==='random'?'<p class="picknote">⚠ '+esc(L[c])+' was picked at random: Part '+(i+1)+' had no preference.</p>':'').join(''):'';
+  return '<div class="card"><span class="label">'+title+'</span><h3>'+esc(L[m.conds[0]])+' vs '+esc(L[m.conds[1]])+'</h3>'+picks
+    +'<p class="q">Could the listener tell them apart?</p>'
+    +'<p style="margin:0"><span class="badge '+(m.n?(told?'yes':'no'):'na')+'">'+(m.n?(told?'Yes':'No'):'No answers')+'</span>'+(m.n?m.right+' of '+m.n+' correct ('+pct(m.right,m.n)+')':'')+'</p>'
+    +(m.n?'<div class="meter'+(told?'':' low')+'"><div style="width:'+acc.toFixed(1)+'%"></div><i style="left:50%"></i></div><div class="meterlegend"><span>guessing ≈ 50%</span><span>p = '+fmtP(m.p)+(m.part<3?' (needs &lt; '+thr+')':'')+'</span></div>':'')
+    +'<p class="q">Which did they prefer?</p>'+prefBar(m,L)+'<p style="font-size:14px;margin-bottom:0">'+prefSentence(m,L)+'</p>'
+    +descLine(m,L)
+    +(m.done<m.planned?'<p class="warn">Only '+m.done+' of '+m.planned+' rounds answered.</p>':'')+'</div>';
+}
+function outcomeHTML(rec,o){
+  const s=rec.session,L=s.conditions,st=recStatus(s),p3=s.parts[2],f=o.parts[2];
+  if(o.winner){
+    const lo=f.conds.find(c=>c!==o.winner),told=f.n>0&&f.p<ALPHA;
+    return '<div class="outcome win"><span class="label">Overall preferred</span><strong>'+esc(L[o.winner])+'</strong><p>'+esc(L[o.winner])+' won Part '+(s.parts[0].conds.includes(o.winner)?1:2)+', then beat '+esc(L[lo])+' in the final part by '+f.pref[o.winner]+' votes to '+f.pref[lo]+' ('+(f.pPref<ALPHA?'a clear preference, p = '+fmtP(f.pPref):'a majority, not statistically significant, p = '+fmtP(f.pPref))+').</p><p class="note">In the final part the listener '+(told?'reliably told the two apart':'could not reliably tell the two apart')+' ('+f.right+' of '+f.n+' correct, p = '+fmtP(f.p)+').</p></div>';
+  }
+  if(o.finished&&isCheck(o.type)){
+    const told=f.n>0&&f.p<ALPHA,why={random:'picked at random because Part N had no preference','random-untold':'picked at random because Part N was not told apart',fixed:'set in advance because Part N was not told apart',preferred:'the preferred condition'};
+    const picks=f.conds.map((c,i)=>'<li>From Part '+(i+1)+': <strong>'+esc(L[c])+'</strong>, '+(why[f.basis&&f.basis[i]]||why.preferred).replace('N',i+1)+'</li>').join('');
+    return '<div class="outcome"><span class="label">Overall result · '+checkLabel(o.type)+'</span><strong>No overall preference</strong><p>'+(o.type==='partial'?'Only one of Parts 1 and 2 was told apart':'At least one of Parts 1 and 2 had no preference')+', so the final part only tested whether the listener can hear a difference between:</p><ul>'+picks+'</ul><p>The listener '+(told?'reliably told them apart':'could not reliably tell them apart')+' ('+f.right+' of '+f.n+' correct, p = '+fmtP(f.p)+'). Final-part votes: '+esc(L[f.conds[0]])+' '+f.pref[f.conds[0]]+', '+esc(L[f.conds[1]])+' '+f.pref[f.conds[1]]+'.</p><p class="note">'+esc(p3.note||'')+'</p></div>';
+  }
+  if(o.finished){
+    const lean=f.winner?'The final part leaned towards '+esc(L[f.winner])+' ('+f.pref[f.conds[0]]+'–'+f.pref[f.conds[1]]+'), but not clearly enough for the preference rule (p = '+fmtP(f.pPref)+').':'The final part was tied '+f.pref[f.conds[0]]+'–'+f.pref[f.conds[1]]+' between '+esc(L[f.conds[0]])+' and '+esc(L[f.conds[1]])+'.';
+    return '<div class="outcome"><span class="label">Overall result</span><strong>No overall winner</strong><p>'+lean+'</p></div>';
+  }
+  if(p3.status==='skipped')return '<div class="outcome"><span class="label">Overall result</span><strong>No final part</strong><p>'+esc(p3.reason)+'</p><p class="note">The final part only runs when the listener reliably tells both pairs apart ('+esc(gateText(s))+')'+((s.oneToldBranch||'skip')!=='skip'?' or one of them (with the "only one part told apart" option)':'')+(s.noPrefBranch==='check'?'.':' and has a preference in each pair ('+esc(prefRuleText(s))+').')+'</p></div>';
+  return '<div class="outcome"><span class="label">Overall result</span><strong>Incomplete session</strong><p>This session '+(st==='time limit'?'was stopped by the whole-test time limit':'is '+esc(st))+', so there is no overall result. The parts that were played are shown below.</p></div>';
+}
+function partDetails(m,s){
+  if(!m.conds||m.status!=='run'||!m.planned)return '';
+  const L=s.conditions,[c1,c2]=m.conds,thr=partAlpha(s,m.part),told=m.n>0&&m.p<thr,K=m.byClip.length;
+  const items=[['Correct',m.right+' / '+m.n],['Accuracy',pct(m.right,m.n)],['95% CI (Wilson)',m.ci?(m.ci[0]*100).toFixed(0)+'–'+(m.ci[1]*100).toFixed(0)+'%':'—'],['p (one-sided)',fmtP(m.p)],['Needed for p < '+thr,m.kCrit!=null?m.kCrit+' / '+m.n:'not reachable'],
+    ['Votes '+L[c1],m.pref[c1]],['Votes '+L[c2],m.pref[c2]],['Preference p (two-sided)',fmtP(m.pPref)],['Votes when X was right',m.prefCorrect&&m.prefCorrect.n?L[c1]+' '+m.prefCorrect[c1]+' · '+L[c2]+' '+m.prefCorrect[c2]:'—'],
+    ['Timeouts',m.timeouts],['"Can\'t tell"',m.noDiffX],['"No preference"',m.noPref],['Answered X = A',m.choseA+' / '+m.n],['Preferred position A',m.prefSlotA+' / '+m.prefN]];
+  let v=!m.n?'No identification answers.':told?'The listener reliably told '+L[c1]+' and '+L[c2]+' apart: '+m.right+' of '+m.n+' correct is unlikely by guessing (p = '+fmtP(m.p)+').':'Not told apart reliably: '+m.right+' of '+m.n+' correct is consistent with guessing (p = '+fmtP(m.p)+'). That does not prove the two sound the same.';
+  const left=m.timeouts+m.noDiffX;if(m.n&&left)v+=' '+left+' round'+(left>1?'s were':' was')+' left out (timeouts or "can\'t tell"); counting them as wrong gives p = '+fmtP(m.pConservative)+'.';
+  if(m.prefN&&m.pPrefSlot<ALPHA)v+=' Note: the listener preferred whichever sample was in position '+(m.prefSlotA*2>m.prefN?'A':'B')+' unusually often (p = '+fmtP(m.pPrefSlot)+'), which suggests a position bias.';
+  if(m.part===3&&isCheck(m.type))v+=' This final part was a '+checkLabel(m.type)+': '+(m.note||'');
+  let clipTable='';
+  if(K>1){
+    const hits=m.byClip.filter(b=>b.sigBonf).map(b=>b.clip);
+    v+=' By clip, with Bonferroni correction for '+K+' clips (each tested at p < '+fmtP(m.alphaBonf)+'): '+(hits.length?(hits.length===1?'clip ':'clips ')+hits.join(', ')+(hits.length===1?' is':' are')+' told apart on '+(hits.length===1?'its':'their')+' own.':'no single clip is told apart on its own.');
+    clipTable='<h3 style="margin-top:16px">By clip</h3><div class="tablewrap"><table><tr><th>Clip</th><th>'+esc(L[c1])+' file</th><th>'+esc(L[c2])+' file</th><th>Answered</th><th>Correct</th><th>p</th><th>Bonferroni p</th><th>Told apart (Bonf.)</th><th>Votes '+esc(L[c1])+'</th><th>Votes '+esc(L[c2])+'</th><th>Pref. p</th><th>Pref. Bonferroni p</th></tr>'
+      +m.byClip.map(b=>{const f=s.clips[b.clip-1].files;return '<tr><td>'+b.clip+'</td><td>'+esc(f[c1].name)+'</td><td>'+esc(f[c2].name)+'</td><td>'+b.n+'</td><td>'+b.right+'</td><td>'+fmtP(b.p)+'</td><td>'+fmtP(b.pBonf)+'</td><td>'+(b.n?(b.sigBonf?'yes':'no'):'—')+'</td><td>'+b.pref1+'</td><td>'+b.pref2+'</td><td>'+fmtP(b.pPref)+'</td><td>'+fmtP(b.pPrefBonf)+'</td></tr>'}).join('')+'</table></div>'
+      +'<p class="hint">"p" is uncorrected. "Bonferroni p" corrects for testing '+K+' clips: p × '+K+' (capped at 1), the same as testing each clip at 0.05 / '+K+'. Each clip rests on only a few rounds, so base conclusions on the part as a whole.</p>';
+  }
+  const anyWords=m.desc&&m.conds.some(c=>DESCRIPTORS.some(w=>(m.desc[c]||{})[w]>0));
+  const wordTable=anyWords?'<h3 style="margin-top:16px">Words for the preferred sample (question 3)</h3><div class="tablewrap"><table><tr><th>Word</th><th>When '+esc(L[c1])+' was preferred</th><th>When '+esc(L[c2])+' was preferred</th></tr>'
+      +DESCRIPTORS.map(w=>'<tr><td style="text-transform:capitalize">'+esc(w)+'</td><td>'+m.desc[c1][w]+'</td><td>'+m.desc[c2][w]+'</td></tr>').join('')+'</table></div>'
+      +'<p class="hint">Each count is a scored round where the listener preferred that condition and picked the word. Words were optional, so the totals can be lower than the votes.</p>':'';
+  return '<details class="panel"'+(m.part===1?' open':'')+'><summary>'+partTitle(m.part)+(m.part===3&&isCheck(m.type)?' ('+checkLabel(m.type)+')':'')+' details — '+esc(L[c1])+' vs '+esc(L[c2])+'</summary><div class="metrics">'+items.map(x=>'<div class="metric"><strong>'+esc(x[1])+'</strong><span>'+esc(x[0])+'</span></div>').join('')+'</div><div class="verdict'+(told?' sig':'')+'">'+esc(v)+'</div>'+clipTable+wordTable+'</details>';
+}
+function sessionKv(rec){
+  const s=rec.session,L=s.conditions,a=s.audio||{},reqText={none:'None',brief:'Every sample ≥ 2 s',full:'Every sample in full'},d=s.decision;
+  const kv=[['Test name',s.testName],['Participant',s.participant],['Work email',s.participantEmail||'—'],['Status',recStatus(s)],['Started',fmtDate(s.date)],['Finished',fmtDate(s.completedAt)],['Total time (start to finish)',fmtDur(totalSec(s))],['Time spent in rounds',fmtDur(roundsSec(rec))]];
+  CONDS.forEach(c=>kv.push(['Condition '+c,L[c]+' — '+s.clips.map(cl=>cl.files[c].name).join(', ')]));
+  kv.push(['Scored rounds per part',s.roundsPerPart],['Practice rounds',s.warmup],['Practice sounds',s.practiceClip?'Separate files: '+s.practiceClip.files[1].name+' / '+s.practiceClip.files[2].name:'Same as Part 1'],['Final part rule',gateText(s)],['Preference rule',prefRuleText(s)],['No preference in a part',noPrefBranchText(s)],
+    ['Final part type',s.parts[2].status==='run'?finalTypeText(s.parts[2].type||'preference'):'—'],
+    ['Only one part told apart',oneToldText(s)],
+    ['Taken to the final part',d&&d.forward?['part1','part2'].map((k,i)=>'Part '+(i+1)+': '+L[d.forward[k].cond]+' ('+basisText(d.forward[k].basis)+')').join(' · '):'—'],
+    ['Question 3 (words)',onOff(s.askDescriptors,'Asked (optional)','Not asked')],
+    ['Time limit',s.timeMode==='on'?s.timeLimit+' s per round':'None'],['Listening limit',s.playMode==='on'?s.playLimit+' plays per sample':'Unlimited'],
+    ['Listening requirement',reqText[s.requirement]||'—'],['Interruption',onOff(s.fullListen,'Not allowed (must finish)','Allowed')],['Switching',onOff(s.sync,'Synchronized position','Restart at 0:00')],
+    ['"Can\'t tell" answers (Q1)',onOff(cantTellOn(s),'Offered','Not offered (forced choice)')],['"No preference" answers (Q2)',onOff(noPrefOn(s),'Offered','Not offered (forced choice)')],['Expected length shown',s.expectMin?s.expectMin+' min':'—'],['Whole-test time limit',limitText(s)],['Level matching',s.levelMatch?'On (all four matched to the quietest)':'Off'],
+    ['Playback',a.contextRate?a.contextRate+' Hz Web Audio (device default '+(a.deviceRate||'?')+' Hz)'+(a.contextRebuilt?', audio restarted during the session':''):'—'],['Seed',(s.seed||'')+(s.seedSource?' ('+s.seedSource+')':'')]);
+  if(s.checkWarnings&&s.checkWarnings.length)kv.push(['Setup warnings',s.checkWarnings.join(' · ')]);
+  return '<dl class="kv">'+kv.map(x=>'<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>';
+}
+function columns(rec){
+  const s=rec.session,L=s.conditions;
+  // Practice rounds with separate files show "Practice sound 1/2" instead of a condition name.
+  const C=(r,c)=>c==null?'':r.practiceAudio?'Practice sound '+c:L[c];
+  const F=(r,c)=>{if(r.practiceAudio){const p=s.practiceClip;return p&&p.files[c]?p.files[c].name:''}const cl=s.clips[r.pair];return cl&&cl.files[c]?cl.files[c].name:''};
+  return[['Round','round',r=>r.round],['Part','part',r=>r.part],['Phase','phase',r=>r.phase],['Part round','part_round',r=>r.partRound],['Clip','clip',r=>r.clip],
+    ['A','A_condition',r=>C(r,r.condA)],['B','B_condition',r=>C(r,r.condB)],['X is','X_condition',r=>C(r,r.xCond)],['X matches','X_matches',r=>r.xMatches],
+    ['X answer','X_answer',r=>r.xChoice==='N'?'can\'t tell':r.xChoice||''],['Correct','X_correct',r=>r.xCorrect==null?'':r.xCorrect],
+    ['Prefers','pref_answer',r=>r.prefChoice==='N'?'no preference':r.prefChoice||''],['Preferred condition','preferred_condition',r=>r.preferredCond?C(r,r.preferredCond):''],
+    ['Words for preferred','preferred_words',r=>(r.descriptors||[]).join('; ')],['Final part type','final_part_type',r=>r.part===3?finalTypeText(r.finalType||'preference'):''],
+    ['Timed out','timed_out',r=>!!r.timedOut],['Answered after time up','over_time',r=>!!r.overTime],['Unconfirmed','unconfirmed',r=>r.unconfirmed?'X '+(r.unconfirmed.x||'-')+' / pref '+(r.unconfirmed.pref||'-')+(r.unconfirmed.desc&&r.unconfirmed.desc.length?' / words '+r.unconfirmed.desc.join(' '):''):''],['Response (s)','response_s',r=>r.responseMs==null?'':+(r.responseMs/1000).toFixed(3)],
+    ['A plays','plays_A',r=>plays(r,'A')],['B plays','plays_B',r=>plays(r,'B')],['X plays','plays_X',r=>plays(r,'X')],
+    ['A heard (s)','listen_s_A',r=>+listen(r,'A').toFixed(3)],['B heard (s)','listen_s_B',r=>+listen(r,'B').toFixed(3)],['X heard (s)','listen_s_X',r=>+listen(r,'X').toFixed(3)],
+    ['A file','A_file',r=>F(r,r.condA)],['B file','B_file',r=>F(r,r.condB)]];
+}
+function shownRounds(rec){return rec.rounds.filter(r=>r.presented!==false)}
+function commentLabel(x,L){return partTitle(x.part)+(isCheck(x.finalType)?' ('+checkLabel(x.finalType)+')':'')+' · '+(x.tied?'no preference between '+L[x.conds[0]]+' and '+L[x.conds[1]]:'preferred '+L[x.preferred]+' over '+L[x.other])}
+function flatText(t){return String(t||'').replace(/\s*\r?\n\s*/g,' / ')}
+function commentsHTML(rec){
+  const s=rec.session,c=s.comments;if(!Array.isArray(c)||!c.length)return '';
+  return '<div class="panel"><h3>Listener comments</h3>'+c.map(x=>'<div style="margin:12px 0"><span class="label">'+esc(commentLabel(x,s.conditions))+'</span><p style="margin:4px 0 0;white-space:pre-wrap">'+(x.text?esc(x.text):'<span class="note">No comment.</span>')+'</p></div>').join('')+'</div>';
+}
+function resultsHTML(rec){
+  const s=rec.session,o=overall(rec),cols=columns(rec),disp=v=>v===true?'yes':v===false?'no':v===''?'—':v;
+  return outcomeHTML(rec,o)
+    +'<div class="flow">'+o.parts.map(m=>partCard(m,s)).join('')+'</div>'
+    +commentsHTML(rec)
+    +(recStatus(s)!=='complete'?'<p class="warn">⚠ This session '+(recStatus(s)==='time limit'?'was stopped by the whole-test time limit':'is '+esc(recStatus(s)))+', so the results are partial.</p>':'')
+    +o.parts.map(m=>partDetails(m,s)).join('')
+    +'<details class="panel"><summary>Every round</summary><div class="tablewrap"><table><tr>'+cols.map(c=>'<th>'+esc(c[0])+'</th>').join('')+'</tr>'+shownRounds(rec).map(r=>'<tr>'+cols.map(c=>'<td>'+esc(disp(c[2](r)))+'</td>').join('')+'</tr>').join('')+'</table></div></details>'
+    +'<details class="panel"><summary>Session details</summary>'+sessionKv(rec)+'</details>';
+}
+function renderResults(rec){
+  state.viewRecord=rec;const s=rec.session;
+  $('resultsSub').textContent=(s.testName||'Untitled')+' · '+(s.participant||'')+(s.participantEmail?' ('+s.participantEmail+')':'')+' · '+fmtDate(s.completedAt||s.date)+' · '+recStatus(s)+(totalSec(s)!=null?' · total time '+fmtDur(totalSec(s)):'');
+  $('resultsBody').innerHTML=resultsHTML(rec);
+  $('copyButton').textContent='Copy CSV';
+  show('results');
+}
+function buildCsv(rec){
+  const s=rec.session,L=s.conditions,o=overall(rec),cols=columns(rec),out=[],d=s.decision,p3=s.parts[2];
+  const meta=[['Test name',s.testName],['Participant',s.participant],['Participant email',s.participantEmail||''],['Status',recStatus(s)],['Started',s.date||''],['Finished',s.completedAt||''],['Total time',fmtDur(totalSec(s))],['Total time (s)',totalSec(s)!=null?Math.round(totalSec(s)):''],['Time spent in rounds (s)',+roundsSec(rec).toFixed(1)]];
+  CONDS.forEach(c=>meta.push(['Condition '+c,L[c]]));
+  s.clips.forEach(cl=>meta.push(['Clip '+cl.clip,CONDS.map(c=>L[c]+': '+cl.files[c].name).join(' | ')]));
+  meta.push(['Practice sounds',s.practiceClip?'separate files: '+s.practiceClip.files[1].name+' | '+s.practiceClip.files[2].name:'same as Part 1']);
+  meta.push(['Rounds per part',s.roundsPerPart],['Final part rule',gateText(s)],['Preference rule',prefRuleText(s)],['No preference in a part',noPrefBranchText(s)],['Only one part told apart',oneToldText(s)]);
+  // Full settings and per-file audio details, so an exported CSV documents the whole session on its own.
+  const reqText={none:'None',brief:'Every sample at least 2 s',full:'Every sample in full'},au=s.audio||{};
+  meta.push(['Practice rounds',s.warmup],['Practice feedback',s.warmFeedback?'On':'Off'],['Time limit',s.timeMode==='on'?s.timeLimit+' s per round':'None'],['Listening limit',s.playMode==='on'?s.playLimit+' plays per sample':'Unlimited'],
+    ['Listening requirement',reqText[s.requirement]||''],['Interruption',s.fullListen?'Not allowed (each sample must finish)':'Allowed'],['Switching',s.sync?'Synchronized position':'Restart at 0:00'],
+    ['Can\'t tell answers (question 1)',cantTellOn(s)?'Offered':'Not offered (forced choice)'],['No preference answers (question 2)',noPrefOn(s)?'Offered':'Not offered (forced choice)'],['Expected length shown to listener (min)',s.expectMin||''],['Whole-test time limit',limitText(s)],['Level matching',s.levelMatch?'On (matched to the quietest file in each clip)':'Off'],['Question 3 (words)',s.askDescriptors?'Asked (optional)':'Not asked'],
+    ['Playback',au.contextRate?au.contextRate+' Hz Web Audio, output device default '+(au.deviceRate||'?')+' Hz'+(au.contextRebuilt?', audio restarted during the session':''):''],['Seed',(s.seed||'')+(s.seedSource?' ('+s.seedSource+')':'')]);
+  s.clips.forEach(cl=>meta.push(['Clip '+cl.clip+' audio',CONDS.map(c=>{const f=cl.files[c];return L[c]+': '+[f.durationSec!=null?f.durationSec.toFixed(2)+' s':'',f.lufs!=null?f.lufs.toFixed(1)+' LUFS':'',f.peakDb!=null?'peak '+f.peakDb.toFixed(1)+' dBFS':'',f.gainDb?'gain '+f.gainDb.toFixed(2)+' dB':'',f.nativeRate?f.nativeRate+' Hz':'',f.channels?f.channels+' ch':''].filter(Boolean).join(', ')}).join(' | ')]));
+  if(s.checkWarnings&&s.checkWarnings.length)meta.push(['Setup warnings',s.checkWarnings.join(' | ')]);
+  if(p3.status==='run'){
+    meta.push(['Final part type',finalTypeText(p3.type||'preference')]);
+    if(d&&d.forward)['part1','part2'].forEach((k,i)=>meta.push(['Part '+(i+1)+' condition taken to final part',L[d.forward[k].cond]+' ('+basisText(d.forward[k].basis)+')']));
+    if(p3.note)meta.push(['Difference check note',p3.note]);
+  }
+  o.parts.forEach(m=>{
+    const t=partTitle(m.part);
+    if(!m.conds||m.status!=='run'){meta.push([t,'not run'+(m.reason?': '+m.reason:'')]);return}
+    meta.push([t+' conditions',L[m.conds[0]]+' vs '+L[m.conds[1]]],[t+' correct',m.right+'/'+m.n],[t+' p (one-sided binomial)',+m.p.toFixed(6)],[t+' p (timeouts and can\'t tell counted wrong)',+m.pConservative.toFixed(6)],[t+' told apart',m.n>0&&m.p<partAlpha(s,m.part)],
+      [t+' votes',L[m.conds[0]]+' '+m.pref[m.conds[0]]+' | '+L[m.conds[1]]+' '+m.pref[m.conds[1]]+(m.noPref?' | no preference '+m.noPref:'')],[t+' preference p (two-sided)',+m.pPref.toFixed(6)],[t+' preferred',m.winner?L[m.winner]:'tie'],[t+' preference meets the rule',m.prefClear]);
+    m.conds.forEach(c=>meta.push([t+' words when '+L[c]+' preferred',descWords(m.desc[c])]));
+    if(m.byClip.length>1){meta.push([t+' Bonferroni per-clip threshold','p < '+(+m.alphaBonf.toFixed(6))+' ('+ALPHA+' / '+m.byClip.length+' clips)']);m.byClip.forEach(b=>meta.push([t+' clip '+b.clip,b.right+'/'+b.n+' correct, p='+b.p.toFixed(4)+', Bonferroni p='+b.pBonf.toFixed(4)+(b.sigBonf?' (told apart)':' (not told apart)')+'; votes '+b.pref1+'-'+b.pref2+', pref p='+b.pPref.toFixed(4)+', Bonferroni p='+b.pPrefBonf.toFixed(4)]))}
+  });
+  (Array.isArray(s.comments)?s.comments:[]).forEach(x=>meta.push(['Comment: '+commentLabel(x,L),flatText(x.text)]));
+  meta.push(['Overall preferred',o.winner?L[o.winner]:isCheck(o.type)?'none ('+checkLabel(o.type)+')':'none']);
+  meta.forEach(x=>out.push('# '+csvCell(x[0])+','+csvCell(x[1])));
+  out.push(cols.map(c=>c[1]).join(','));
+  shownRounds(rec).forEach(r=>out.push(cols.map(c=>csvCell(c[2](r))).join(',')));
+  return out.join('\r\n');
+}
+$('csvButton').onclick=()=>download(recordFilename(state.viewRecord,'csv'),buildCsv(state.viewRecord),'text/csv');
+$('jsonButton').onclick=()=>download(recordFilename(state.viewRecord,'json'),JSON.stringify(state.viewRecord,null,2),'application/json');
+$('copyButton').onclick=()=>{const b=$('copyButton'),value=buildCsv(state.viewRecord);if(!navigator.clipboard||typeof navigator.clipboard.writeText!=='function'){b.textContent='Copy unavailable';return}navigator.clipboard.writeText(value).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})};
+
+/* ---------- self-test ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn,ms){const t0=performance.now();while(performance.now()-t0<ms){if(fn())return true;await wait(15)}return !!fn()}
+function maxRun(a){let m=0,c=0;for(let i=0;i<a.length;i++){c=i&&a[i]===a[i-1]?c+1:1;if(c>m)m=c}return m}
+function fakeFile(name,index){return{file:null,name,index,header:{format:'WAV',rate:48000,bits:24},stats:{channels:2,duration:5,lufs:-23,rmsDb:-20,peakDb:-3},buffer:null,gainDb:0}}
+function fakeCheck(K,withPractice){return{clips:Array.from({length:K},(_,k)=>({files:Object.fromEntries(CONDS.map(c=>[c,fakeFile('clip'+(k+1)+'_cond'+c+'.wav',4*k+c)]))})),practice:withPractice?{files:{1:fakeFile('practice1.wav',null),2:fakeFile('practice2.wav',null)}}:null,conds:{},levelMatch:false,contextRate:48000,deviceRate:48000,warnings:[]}}
+function simSettings(o){return Object.assign({testName:'Simulation',conds:{1:'C1',2:'C2',3:'C3',4:'C4'},clips:[],roundsPerPart:16,warmup:2,seed:'sim',warmFeedback:false,gate:'p05',prefRule:'majority',noPrefBranch:'check',askDescriptors:true,practiceMode:'part1',practice:[null,null],timeMode:'off',timeLimit:60,playMode:'off',playLimit:3,requirement:'none',fullListen:false,sync:false,levelMatch:false,autoDownload:false,allowCantTell:true,allowNoPref:true,expectMin:20,sessionLimit:'off'},o)}
+function partConds(rec,r){return rec.session.parts[r.part-1].conds}
+function prefFor(r,cond){return r.condA===cond?'A':'B'}
+// Runs a whole session through the engine; listener(r,rec) returns {x,pref,desc} or {timedOut:true}.
+function simulate(v,K,listener,stopAfter){
+  const rec=newSession(v,fakeCheck(K,v.practiceMode==='own'),'Simulated listener','sim@example.com');let ev,guard=0;
+  // Mark each round as shown, as the real test screen does, so it appears in the CSV and the results table.
+  do{if(stopAfter!=null&&rec.session.index>=stopAfter)break;const cur=rec.rounds[rec.session.index];cur.presented=true;cur.presentedAt=new Date().toISOString();ev=submitRound(rec,listener(rec.rounds[rec.session.index],rec));if(++guard>5000)throw new Error('runaway session')}while(ev!=='done');
+  rec.session.status=ev==='done'?'complete':'aborted';rec.session.completedAt=new Date().toISOString();
+  if(rec.session.parts[2].status==='pending'){rec.session.parts[2].status='not reached';rec.session.parts[2].reason='The session ended before Parts 1 and 2 were finished.'}
+  return rec;
+}
+// Checks that a finished record is internally consistent; returns a list of problems.
+function verifyRecord(rec){
+  const bad=[],s=rec.session,N=s.roundsPerPart,o=overall(rec),thr=gateAlpha(s);
+  const count=(p,ph)=>rec.rounds.filter(r=>r.part===p&&r.phase===ph).length;
+  if(count(1,'scored')!==N||count(2,'scored')!==N)bad.push('Parts 1/2 do not have '+N+' scored rounds');
+  if(count(1,'warmup')!==s.warmup)bad.push('wrong number of practice rounds');
+  const p3=s.parts[2];
+  if(p3.status==='run'&&count(3,'scored')!==N)bad.push('final part has the wrong number of rounds');
+  if(p3.status!=='run'&&count(3,'scored'))bad.push('final-part rounds exist although it did not run');
+  rec.rounds.forEach((r,i)=>{if(r.round!==i+1)bad.push('round numbers are not sequential');if((r.xMatches==='A')!==(r.xCond===r.condA))bad.push('round '+r.round+': X answer key does not match X file');if(r.condA===r.condB)bad.push('round '+r.round+': A and B are the same condition');const pc=partConds(rec,r);if(pc&&!(pc.includes(r.condA)&&pc.includes(r.condB)))bad.push('round '+r.round+': conditions do not belong to the part');
+    if(r.practiceAudio&&(r.phase!=='warmup'||r.part!==1||!s.practiceClip))bad.push('round '+r.round+': practice audio used outside practice');
+    if(!r.practiceAudio&&r.phase==='warmup'&&s.practiceClip)bad.push('round '+r.round+': practice round not using the practice files');
+    if((r.descriptors||[]).length&&!(r.prefChoice==='A'||r.prefChoice==='B'))bad.push('round '+r.round+': words saved without a preference');
+    if((r.descriptors||[]).some(w=>!DESCRIPTORS.includes(w)))bad.push('round '+r.round+': unknown word saved')});
+  [1,2,3].forEach(p=>{const sc=rec.rounds.filter(r=>r.part===p&&r.phase==='scored');if(sc.length&&s.clips.some((cl,k)=>sc.filter(r=>r.pair===k).length!==sc.length/s.clips.length))bad.push(partTitle(p)+': clips not used equally often')});
+  if(s.status==='complete'){
+    if(s.index!==rec.rounds.length)bad.push('complete session has unanswered rounds');
+    if(!rec.rounds.every(isDone))bad.push('a round is missing its answers');
+    const d=s.decision;
+    if(!d)bad.push('no final-part decision recorded');
+    else{
+      const a=o.parts[0],b=o.parts[1],tA=a.n>0&&a.p<thr,tB=b.n>0&&b.p<thr,bothPref=a.prefClear&&b.prefClear,one=s.oneToldBranch||'skip';
+      let shouldRun=false,type=null;
+      if(tA&&tB){shouldRun=bothPref||s.noPrefBranch==='check';type=bothPref?'preference':'difference'}
+      else if(tA!==tB&&one!=='skip'){const T=tA?a:b;shouldRun=T.prefClear||s.noPrefBranch==='check';type='partial'}
+      if(d.runFinal!==shouldRun)bad.push('final-part decision disagrees with the statistics');
+      if(shouldRun){
+        if(p3.type!==type)bad.push('final part type should be '+type);
+        [a,b].forEach((m,i)=>{
+          const c=p3.conds&&p3.conds[i],toldM=i?tB:tA;
+          const okCond=!toldM?(one==='first'?c===m.conds[0]:one==='second'?c===m.conds[1]:m.conds.includes(c)):m.prefClear?c===m.winner:m.conds.includes(c);
+          const basis=!toldM?(one==='random'?'random-untold':'fixed'):m.prefClear?'preferred':'random';
+          if(!okCond)bad.push('final part takes the wrong condition from Part '+(i+1));if(p3.basis&&p3.basis[i]!==basis)bad.push('Part '+(i+1)+' pick is labelled wrongly')});
+        if(isCheck(type)&&o.winner!=null)bad.push('a difference check named an overall winner');
+        if(rec.rounds.some(r=>r.part===3&&r.finalType!==p3.type))bad.push('final-part rounds are not marked with the final part type');
+      }
+    }
+  }
+  o.parts.forEach(m=>{
+    if(m.n+m.noDiffX+m.timeouts!==m.done)bad.push(partTitle(m.part)+': answered + can\'t tell + timeouts ≠ rounds done');
+    if(m.conds&&m.pref[m.conds[0]]+m.pref[m.conds[1]]!==m.prefN)bad.push(partTitle(m.part)+': votes do not add up');
+    if(m.byClip.reduce((t,b)=>t+b.n,0)!==m.n)bad.push(partTitle(m.part)+': per-clip counts do not add up');
+    m.byClip.forEach(b=>{if(Math.abs(b.pBonf-Math.min(1,b.p*m.byClip.length))>1e-12)bad.push('Bonferroni p wrong')});
+    if(m.winner&&!(m.pref[m.winner]*2>m.prefN))bad.push(partTitle(m.part)+': winner does not have the majority');
+    if(m.conds)m.conds.forEach(c=>DESCRIPTORS.forEach(w=>{if(m.desc[c][w]>m.pref[c])bad.push(partTitle(m.part)+': more "'+w+'" words than votes')}));
+  });
+  const csv=buildCsv(rec).split('\r\n');
+  if(csv.filter(l=>!l.startsWith('# ')).length!==shownRounds(rec).length+1)bad.push('CSV row count is wrong');
+  const clone=JSON.parse(JSON.stringify(rec));
+  if(!validRecord(clone))bad.push('saved JSON is not recognised as a valid record');
+  if(JSON.stringify(overall(clone))!==JSON.stringify(o))bad.push('results change after saving and reloading');
+  try{const h=resultsHTML(rec);CONDS.forEach(c=>{if(!h.includes(esc(s.conditions[c])))bad.push('results page is missing '+s.conditions[c])})}catch(e){bad.push('results page failed: '+e.message)}
+  try{historyLine(rec)}catch(e){bad.push('history line failed: '+e.message)}
+  return bad;
+}
+async function runLogicTests(report){
+  const ok=(name,pass,detail)=>report.push({name,pass:!!pass,detail:detail||''});
+  const near=(a,b)=>Math.abs(a-b)<1e-12;
+  // statistics against exact values
+  ok('Binomial: 12 of 16 correct gives p = 0.0384',near(tailAtLeast(12,16),2517/65536),fmtP(tailAtLeast(12,16)));
+  ok('Binomial: 16 of 16 correct gives p = 1/65536',near(tailAtLeast(16,16),1/65536));
+  ok('Binomial: 0 answers gives p = 1',tailAtLeast(0,0)===1&&tailAtLeast(5,0)===1);
+  ok('Two-sided: 13 vs 3 votes gives p = 0.0213',near(twoSided(13,16),2*697/65536),fmtP(twoSided(13,16)));
+  ok('Two-sided: 8 vs 8 votes gives p = 1',twoSided(8,16)===1&&twoSided(3,16)===twoSided(13,16));
+  ok('Needed for p < 0.05 with 16 rounds is 12; with 4 rounds it is not reachable',criticalK(16)===12&&criticalK(4)===null);
+  ok('Needed for p < 0.025 (Bonferroni) with 16 rounds is 13',criticalK(16,0.025)===13);
+  const w=wilson(8,16);ok('Wilson interval is centred on 50% for 8 of 16',w&&near(w[0]+w[1],1)&&w[0]>0.27&&w[0]<0.29,w?(w[0]*100).toFixed(1)+'–'+(w[1]*100).toFixed(1)+'%':'');
+  ok('Time format: 754 s shows as "12 min 34 s", 45 s as "0 min 45 s"',fmtDur(754)==='12 min 34 s'&&fmtDur(45)==='0 min 45 s'&&fmtDur(null)==='—');
+  // round orders
+  let seqs=0;const seqBad=[];
+  for(const P of [1,2,3,4,5]){
+    const step=lcm(4,P);
+    for(let N=step;N<=Math.max(64,step*3);N+=step)for(const Wn of [0,3])for(let k=0;k<3;k++){
+      const seed='bal-'+P+'-'+N+'-'+Wn+'-'+k,b1=buildPart({rounds:N,warmup:Wn,P,seed}),b2=buildPart({rounds:N,warmup:0,P,seed:seed+'b',prefix:b1.tail});seqs+=2;
+      [[b1,Wn],[b2,0]].forEach(([b,wn])=>{
+        const sc=b.rounds.slice(wn),tag=' (clips '+P+', rounds '+N+')';
+        if(b.rounds.length!==N+wn)seqBad.push('length'+tag);
+        if(sc.filter(x=>x.aSlot===1).length!==N/2)seqBad.push('A/B position not 50/50'+tag);
+        if(sc.filter(x=>x.xSlot===1).length!==N/2)seqBad.push('X file not 50/50'+tag);
+        if(sc.filter(x=>x.xMatches==='A').length!==N/2)seqBad.push('correct answer not 50/50'+tag);
+        if(b.rounds.some(x=>(x.xMatches==='A')!==(x.xSlot===x.aSlot)))seqBad.push('answer key inconsistent'+tag);
+        for(let c=0;c<P;c++)if(sc.filter(x=>x.clip===c).length!==N/P)seqBad.push('clips not used equally'+tag);
+      });
+      const all=b1.rounds.concat(b2.rounds);
+      if(maxRun(all.map(x=>x.aSlot))>3||maxRun(all.map(x=>x.xSlot))>3||maxRun(all.map(x=>x.xMatches))>3)seqBad.push('more than 3 in a row (clips '+P+', rounds '+N+')');
+      if(JSON.stringify(buildPart({rounds:N,warmup:Wn,P,seed}))!==JSON.stringify(b1))seqBad.push('same seed gave a different order');
+    }
+    await wait(0);
+  }
+  const big=buildPart({rounds:400,warmup:100,P:1,seed:'big'});seqs++;
+  if(big.rounds.slice(100).filter(x=>x.xMatches==='A').length!==200||maxRun(big.rounds.map(x=>x.xMatches))>3)seqBad.push('400-round sequence unbalanced');
+  ok('Round orders: '+seqs+' generated, all balanced, no answer repeated more than 3 times in a row (also across parts)',!seqBad.length,[...new Set(seqBad)].slice(0,5).join('; '));
+  // simulated listeners
+  const v16=simSettings({}),r1=rng(12345),coin=()=>r1()<0.5?'A':'B';
+  const perfect=r=>({x:r.xMatches,pref:r.condA>r.condB?'A':'B'});
+  let rec=simulate(v16,2,perfect);
+  ok('Perfect listener: Parts 1 and 2 told apart, final part runs '+rec.session.conditions[2]+' vs '+rec.session.conditions[4]+' as a preference final',rec.session.parts[2].status==='run'&&rec.session.parts[2].conds.join()==='2,4'&&rec.session.parts[2].type==='preference',verifyRecord(rec).join('; '));
+  ok('Perfect listener: overall preferred is C4',overall(rec).winner===4);
+  ok('Perfect listener: '+rec.rounds.length+' rounds in total (2 practice + 3 × 16)',rec.rounds.length===2+48);
+  ok('Work email is saved with the session',rec.session.participantEmail==='sim@example.com'&&buildCsv(rec).includes('sim@example.com'));
+  const allBad=[];let finals=0;const RUNS=300;
+  for(let i=0;i<RUNS;i++){const x=simulate(simSettings({seed:'rand'+i,roundsPerPart:24}),1+(i%3),()=>({x:coin(),pref:coin()}));if(x.session.parts[2].status==='run')finals++;allBad.push(...verifyRecord(x));if(i%25===0)await wait(0)}
+  ok('Guessing listener ('+RUNS+' sessions): final part almost never runs ('+finals+' of '+RUNS+')',finals<=RUNS*0.03);
+  ok('Guessing listener: every saved record is consistent',!allBad.length,[...new Set(allBad)].slice(0,5).join('; '));
+  rec=simulate(v16,2,(r,R)=>({x:r.part===2?(r.xMatches==='A'?'B':'A'):r.xMatches,pref:'A'}));
+  ok('Listener who only hears Part 1: final part skipped, reason names Part 2',rec.session.parts[2].status==='skipped'&&/Part 2/.test(rec.session.parts[2].reason)&&!/Part 1 \(/.test(rec.session.parts[2].reason),rec.session.parts[2].reason);
+  // only one part told apart, with the option on
+  const onlyP1=(r,R)=>({x:r.part===2?(r.xMatches==='A'?'B':'A'):r.xMatches,pref:r.condA>r.condB?'A':'B'}),onlyP2=(r,R)=>({x:r.part===1?(r.xMatches==='A'?'B':'A'):r.xMatches,pref:r.condA>r.condB?'A':'B'});
+  rec=simulate(simSettings({oneToldBranch:'first'}),2,onlyP1);let q3=rec.session.parts[2];
+  ok('Only Part 1 told apart, "first condition" option: final part runs Part 1 winner vs Condition 3',q3.status==='run'&&q3.type==='partial'&&q3.conds.join()==='2,3'&&q3.basis.join()==='preferred,fixed'&&overall(rec).winner==null&&!verifyRecord(rec).length,verifyRecord(rec).join('; '));
+  rec=simulate(simSettings({oneToldBranch:'second'}),2,onlyP2);q3=rec.session.parts[2];
+  ok('Only Part 2 told apart, "second condition" option: final part runs Condition 2 vs Part 2 winner',q3.status==='run'&&q3.type==='partial'&&q3.conds.join()==='2,4'&&q3.basis.join()==='fixed,preferred'&&!verifyRecord(rec).length,verifyRecord(rec).join('; '));
+  rec=simulate(simSettings({oneToldBranch:'random'}),2,onlyP1);q3=rec.session.parts[2];
+  ok('Only Part 1 told apart, "random pick" option: random condition from Part 2, labelled as a one-part difference check',q3.status==='run'&&q3.type==='partial'&&[3,4].includes(q3.conds[1])&&q3.basis[1]==='random-untold'&&/one part told apart/i.test(buildCsv(rec))&&/not told apart/.test(q3.note||'')&&!verifyRecord(rec).length,verifyRecord(rec).join('; '));
+  rec=simulate(simSettings({oneToldBranch:'random'}),2,r=>({x:r.xMatches==='A'?'B':'A',pref:'A'}));
+  ok('Neither part told apart: final part is skipped even with the one-part option on',rec.session.parts[2].status==='skipped'&&!verifyRecord(rec).length,verifyRecord(rec).join('; '));
+  // no-preference branch
+  const tieL=(r,R)=>{const pc=partConds(R,r);return{x:r.xMatches,pref:prefFor(r,r.partRound%2?pc[0]:pc[1])}};
+  rec=simulate(simSettings({noPrefBranch:'skip'}),2,tieL);
+  ok('Tied preference with "Skip the final part": final part skipped because of the tie',rec.session.parts[2].status==='skipped'&&/tied/.test(rec.session.parts[2].reason),rec.session.parts[2].reason);
+  rec=simulate(v16,2,tieL);
+  const p3t=rec.session.parts[2];
+  ok('Tied preference with "Difference check": final part runs as a difference check with a random pick from each pair',p3t.status==='run'&&p3t.type==='difference'&&[1,2].includes(p3t.conds[0])&&[3,4].includes(p3t.conds[1])&&p3t.basis.join()==='random,random'&&/picked at random/.test(p3t.note||''),verifyRecord(rec).join('; '));
+  ok('Difference check never names an overall winner, and results say "difference check"',overall(rec).winner==null&&/difference check/i.test(resultsHTML(rec))&&/difference check/i.test(buildCsv(rec)));
+  ok('Difference check: the random pick is the same for the same seed',JSON.stringify(simulate(v16,2,tieL).session.parts[2].conds)===JSON.stringify(p3t.conds));
+  let picks=new Set();for(let i=0;i<40;i++)picks.add(simulate(simSettings({seed:'pick'+i}),1,tieL).session.parts[2].conds.join());
+  ok('Difference check: across seeds, all four possible pairings occur ('+[...picks].sort().join(' | ')+')',picks.size===4);
+  rec=simulate(v16,2,(r,R)=>{const pc=partConds(R,r);return{x:r.xMatches,pref:r.part===1?prefFor(r,2):r.part===2?prefFor(r,r.partRound%2?pc[0]:pc[1]):'A'}});
+  ok('Part 1 preferred, Part 2 tied: Part 1 winner goes forward, Part 2 is a random pick',rec.session.parts[2].type==='difference'&&rec.session.parts[2].conds[0]===2&&rec.session.parts[2].basis.join()==='preferred,random',verifyRecord(rec).join('; '));
+  const nine=(r,R)=>{const pc=partConds(R,r);return{x:r.xMatches,pref:prefFor(r,r.partRound<=9?pc[1]:pc[0])}};
+  rec=simulate(simSettings({prefRule:'majority'}),1,nine);
+  ok('9–7 votes with "any majority": counts as a preference, normal final part',rec.session.parts[2].type==='preference'&&rec.session.parts[2].conds.join()==='2,4',verifyRecord(rec).join('; '));
+  rec=simulate(simSettings({prefRule:'sig'}),1,nine);
+  ok('9–7 votes with "clear preference": not a preference, so the final part is a difference check',rec.session.parts[2].type==='difference'&&/no clear preference/.test(rec.session.parts[2].note||''),verifyRecord(rec).join('; '));
+  const border=r=>({x:r.phase==='scored'&&r.partRound>12?(r.xMatches==='A'?'B':'A'):r.xMatches,pref:r.condA>r.condB?'A':'B'});
+  rec=simulate(simSettings({gate:'p05'}),1,border);
+  ok('12 of 16 in both parts (p = 0.038) with the standard rule: final part runs',rec.session.parts[2].status==='run',verifyRecord(rec).join('; '));
+  rec=simulate(simSettings({gate:'bonf'}),1,border);
+  ok('12 of 16 in both parts with the Bonferroni rule (p < 0.025): final part skipped',rec.session.parts[2].status==='skipped',verifyRecord(rec).join('; '));
+  // question 3 words
+  rec=simulate(v16,2,r=>({x:r.xMatches,pref:r.condA>r.condB?'A':'B',desc:['clean','warm','nonsense']}));
+  const s1=overall(rec).parts[0];
+  ok('Question 3: words are saved for the preferred condition and counted per part',s1.desc[2].warm===16&&s1.desc[2].clean===16&&s1.desc[1].warm===0&&rec.rounds.every(r=>r.descriptors.join()==='warm,clean'),verifyRecord(rec).join('; '));
+  ok('Question 3: words appear in the round CSV and the results page',buildCsv(rec).includes('warm; clean')&&/Words for the preferred sample/.test(resultsHTML(rec)));
+  rec=simulate(v16,1,r=>({x:r.xMatches,pref:'N',desc:['warm']}));
+  ok('Question 3: no words are kept when the answer is "No preference"',rec.rounds.every(r=>!r.descriptors.length));
+  // separate practice files
+  rec=simulate(simSettings({practiceMode:'own',warmup:3}),2,perfect);
+  const wr=rec.rounds.filter(r=>r.phase==='warmup');
+  ok('Separate practice files: all practice rounds use them, no scored round does, and they are labelled "Practice sound"',wr.length===3&&wr.every(r=>r.practiceAudio&&r.pair===-1&&r.clip==='practice')&&rec.rounds.filter(r=>r.phase==='scored').every(r=>!r.practiceAudio)&&buildCsv(rec).includes('Practice sound 1')&&buildCsv(rec).includes('practice1.wav'),verifyRecord(rec).join('; '));
+  ok('Separate practice files: scoring and the final part are unchanged',overall(rec).winner===4&&!verifyRecord(rec).length,verifyRecord(rec).join('; '));
+  const r2=rng(777),pick=a=>a[Math.floor(r2()*a.length)];const messyBad=[];
+  for(let i=0;i<200;i++){const x=simulate(simSettings({seed:'messy'+i,warmup:i%4,roundsPerPart:[8,16,24][i%3],prefRule:i%2?'sig':'majority',noPrefBranch:i%3?'check':'skip',practiceMode:i%4&&i%5?'own':'part1'}),1+(i%2),r=>r2()<0.1?{timedOut:true,x:pick(['A',null]),pref:null,desc:['warm']}:{x:pick(['A','B','N']),pref:pick(['A','B','N']),desc:r2()<0.5?[pick(DESCRIPTORS)]:[]});messyBad.push(...verifyRecord(x));if(i%25===0)await wait(0)}
+  ok('Messy listener (200 sessions with timeouts, "can\'t tell", "no preference", words, both preference rules): counts always add up',!messyBad.length,[...new Set(messyBad)].slice(0,5).join('; '));
+  const mixBad=[];
+  for(let i=0;i<200;i++){const x=simulate(simSettings({seed:'mix'+i,roundsPerPart:24,prefRule:i%2?'sig':'majority'}),3,r=>({x:r2()<0.85?r.xMatches:coin(),pref:r2()<0.7?(r.condA>r.condB?'A':'B'):coin()}));mixBad.push(...verifyRecord(x));if(i%25===0)await wait(0)}
+  ok('Good-but-imperfect listener (200 sessions, 3 clips): decisions and saved data consistent',!mixBad.length,[...new Set(mixBad)].slice(0,5).join('; '));
+  rec=simulate(v16,2,perfect,7);
+  ok('Session stopped after 7 rounds: saved as partial, final part marked not reached',rec.session.status==='aborted'&&rec.session.parts[2].status==='not reached'&&rec.rounds.filter(isDone).length===7,verifyRecord(rec).join('; '));
+  rec=simulate(v16,2,perfect,30);
+  ok('Session stopped in Part 2: results page and CSV still work',!verifyRecord(rec).length,verifyRecord(rec).join('; '));
+  rec=simulate(v16,2,tieL,40);
+  ok('Session stopped during a difference check: shown as incomplete, no winner',rec.session.parts[2].type==='difference'&&overall(rec).winner==null&&/Incomplete session/.test(resultsHTML(rec))&&!verifyRecord(rec).length,verifyRecord(rec).join('; '));
+  const one=simulate(simSettings({roundsPerPart:4,warmup:0}),1,perfect);
+  ok('Smallest test (4 rounds per part): 4 of 4 correct (p = 0.0625) is not enough, so no final part',one.session.parts[2].status==='skipped');
+  ok('Summary CSV builds from history without errors',(()=>{try{summaryRows();return true}catch(e){return false}})());
+}
+function toneFile(name,rate,sec,freq,amp){
+  const n=Math.round(rate*sec),buf=new ArrayBuffer(44+n*2),d=new DataView(buf),ws=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,'RIFF');d.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);ws(36,'data');d.setUint32(40,n*2,true);
+  const ramp=Math.round(rate*0.01);
+  for(let i=0;i<n;i++){const env=Math.min(1,i/ramp,(n-1-i)/ramp);d.setInt16(44+i*2,Math.round(32767*amp*env*Math.sin(2*Math.PI*freq*i/rate)),true)}
+  return new File([buf],name,{type:'audio/wav'});
+}
+async function runUiTest(report){
+  const ok=(name,pass,detail)=>report.push({name,pass:!!pass,detail:detail||''});
+  if(state.rec){ok('No test is in progress',false,'Finish or stop the current test first.');return}
+  const formEls=[...document.querySelectorAll('#setup input[id]:not([type=file]), #setup select[id]')];
+  const backup={tracks:state.tracks.slice(),clips:state.clips.map(c=>({f:c.f.slice()})),practice:state.practice.slice(),form:formEls.map(el=>[el,el.value]),settings:state.settings,configured:state.configured,check:state.check,viewRecord:state.viewRecord,history:storeGet(HISTORY_KEY),inProgress:storeGet(INPROGRESS_KEY),fileCheck:$('fileCheck').innerHTML,info:$('setupInfo').textContent,fileMsg:$('fileMsg').textContent,pin:getPin()};
+  const testIds=[];
+  state.selfTesting=true;
+  try{
+    const rate=audio.ctx&&audio.ctx.state!=='closed'?audio.ctx.sampleRate:48000,files=[];
+    for(let k=0;k<2;k++)for(let c=1;c<=4;c++)files.push(toneFile('selftest_clip'+(k+1)+'_cond'+c+'.wav',rate,0.8,330*(k+1)*(1+c/10),0.03));
+    state.tracks=[];state.clips=[{f:[null,null,null,null]}];
+    addFiles(files);
+    ok('Eight files load and fill two clips in upload order',state.clips.length===2&&state.clips.every((cl,k)=>cl.f.every((t,j)=>t===state.tracks[4*k+j])));
+    const pf=[toneFile('selftest_practice1.wav',rate,0.8,440,0.03),toneFile('selftest_practice2.wav',rate,0.8,880,0.03)];
+    state.practice=[{name:pf[0].name,file:pf[0]},{name:pf[1].name,file:pf[1]}];renderPractice();
+    const set={testName:'Self-test (automatic)',cond1Label:'Tone 1',cond2Label:'Tone 2',cond3Label:'Tone 3',cond4Label:'Tone 4',rounds:8,warmup:1,seed:'selftest',gate:'p05',prefRule:'majority',noPrefBranch:'check',oneTold:'skip',warmFeedback:'on',timeMode:'off',playMode:'off',requirement:'none',fullListen:'off',sync:'off',levelMatch:'on',autoDownload:'off',folderSave:'off',cantTell:'on',noPrefOpt:'on',expectMin:20,sessionLimit:'off',descQ:'on',practiceMode:'own',operatorPin:''};
+    Object.keys(set).forEach(id=>$(id).value=set[id]);refreshCondHeads();renderClips();toggleWraps();markDirty();
+    const saved=await saveSettings();
+    ok('Settings save and the audio decodes, including the practice files',saved&&state.configured&&!!state.check.practice,$('setupError').textContent);
+    if(!saved)throw new Error('settings were not saved: '+$('setupError').textContent);
+    ok('Level matching never turns a file up',state.check.clips.every(cl=>CONDS.every(c=>cl.files[c].gainDb<=1e-9))&&[1,2].every(k=>state.check.practice.files[k].gainDb<=1e-9));
+    show('home');
+    ok('Begin test is enabled after saving',!$('begin').disabled);
+    $('begin').click();$('participantName').value='Self-test listener';$('participantEmail').value='not-an-email';$('nameStart').click();
+    ok('An invalid work email is caught and the test does not start',!state.rec&&!$('emailError').classList.contains('hidden'));
+    $('participantEmail').value='selftest@example.com';$('nameStart').click();
+    ok('"What to expect" screen appears before the test',!$('intro').classList.contains('hidden')&&!state.rec&&/Part 2/.test($('introBody').textContent)&&/20 minutes/.test($('introBody').textContent));
+    $('introStart').click();
+    if(!state.rec)throw new Error('the test did not start');
+    testIds.push(sess().id);
+    ok('Test screen opens',!$('test').classList.contains('hidden'));
+    let answered=0,played=0,feedback=false,noteSeen=0,reflectSeen=false,q3Seen=0,practicePlayed=false,reflectLabels='';const parts=new Set();
+    while(state.rec&&answered<100){
+      if(!$('reflect').classList.contains('hidden')){
+        reflectSeen=true;
+        reflectLabels=[...document.querySelectorAll('#reflectList .rplay')].map(b=>b.textContent).join(' | ');
+        document.querySelectorAll('#reflectList textarea').forEach((t,i)=>{t.value='Self-test comment '+(i+1);t.dispatchEvent(new Event('input'))});
+        const pb=document.querySelector('#reflectList .rplay');if(pb){pb.click();await wait(80)}
+        $('reflectDone').click();break;
+      }
+      const r=state.current;parts.add(r.part);
+      if(!$('partNote').classList.contains('hidden'))noteSeen++;
+      $('A').click();
+      if(await until(()=>audio.active&&audio.active.key==='A',RESUME_MS*2+1000)){played++;if(r.practiceAudio&&audio.active.src.buffer===state.check.practice.files[r.condA].buffer)practicePlayed=true}
+      else if(!answered)ok('Sample A plays',false,'audio state: '+(audio.ctx?audio.ctx.state:'none')+' · '+$('status').textContent);
+      await wait(40);$('X').click();await wait(40);$('B').click();await wait(40);stopPlayback();
+      $('x'+r.xMatches).click();$('p'+(r.condA>r.condB?'A':'B')).click();
+      if(!$('q3').classList.contains('hidden')){q3Seen++;$('d_warm').click()}
+      if($('next').disabled){ok('Confirm becomes available after both answers',false,'round '+r.round);break}
+      $('next').click();
+      if(state.awaitingFeedback){feedback=feedback||/Correct/.test($('feedback').textContent);$('next').click()}
+      answered++;await wait(0);
+    }
+    const rec=state.viewRecord;
+    ok('Whole test runs on its own through all three parts ('+answered+' rounds)',rec&&rec.session.id===testIds[0]&&rec.session.status==='complete'&&parts.size===3&&answered===1+3*8);
+    ok('Every round played audio when a sample was clicked ('+played+' of '+answered+')',played===answered);
+    ok('The practice round played the separate practice file',practicePlayed);
+    ok('Practice feedback shows "Correct"',feedback);
+    ok('Listener sees a banner on the first practice round, when practice ends and when each new part starts',noteSeen===4,noteSeen+' notes');
+    ok('Question 3 appears after every preference and the chosen word is saved ('+q3Seen+' of '+answered+')',q3Seen===answered&&rec&&rec.rounds.every(r=>r.descriptors.join()==='warm'));
+    ok('Full name and work email are saved',rec&&rec.session.participant==='Self-test listener'&&rec.session.participantEmail==='selftest@example.com');
+    ok('"Why did you prefer it?" screen appears after the last round, with one comment box per part',reflectSeen&&rec&&Array.isArray(rec.session.comments)&&rec.session.comments.length===3);
+    ok('Reflection names the sounds Sound 1 to Sound 4, and a reused sound keeps its number in the final part',[1,2,3,4].every(k=>reflectLabels.includes('Sound '+k))&&rec&&rec.session.comments[2].labels.first==='Sound 4'&&rec.session.comments[2].labels.second==='Sound 2',reflectLabels);
+    ok('Comments are saved with the session and the preferred sound is the part winner',rec&&Array.isArray(rec.session.comments)&&rec.session.comments.every((c,i)=>c.text==='Self-test comment '+(i+1)&&c.preferred===overall(rec).parts[c.part-1].winner));
+    ok('Thank-you screen shown at the end',!$('complete').classList.contains('hidden'));
+    if(rec){
+      ok('Final part compared the two preferred conditions (Tone 2 vs Tone 4)',rec.session.parts[2].conds&&rec.session.parts[2].conds.join()==='2,4'&&rec.session.parts[2].type==='preference');
+      ok('Overall preferred is Tone 4',overall(rec).winner===4);
+      ok('Session saved to history',readHistory().some(x=>x.session.id===rec.session.id));
+      ok('In-progress backup removed',!storeGet(INPROGRESS_KEY));
+      const probs=verifyRecord(rec);ok('Saved record passes every consistency check',!probs.length,probs.join('; '));
+      $('resultsButton').click();
+      if(!$('pinModal').classList.contains('hidden')){$('pinInput').value=getPin();$('pinConfirm').click()}
+      ok('Results page opens and shows the overall winner',!$('results').classList.contains('hidden')&&/Overall preferred/.test($('resultsBody').textContent)&&$('resultsBody').textContent.includes('Tone 4'));
+    }
+    show('home');
+    if(!start('Self-test quit',''))throw new Error('the second test did not start');
+    testIds.push(sess().id);
+    for(let i=0;i<2;i++){const r=state.current;$('x'+r.xMatches).click();$('pB').click();$('next').click();if(state.awaitingFeedback)$('next').click()}
+    $('quit').click();
+    if(!$('pinModal').classList.contains('hidden')){$('pinInput').value=getPin();$('pinInput').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))}
+    ok('Quit asks "Stop this test?"',!$('quitBox').classList.contains('hidden'));
+    $('confirmQuit').click();
+    const ab=state.viewRecord;
+    ok('Stopped test is saved as aborted with its 2 answered rounds',ab&&ab.session.id===testIds[1]&&ab.session.status==='aborted'&&ab.rounds.filter(isDone).length===2&&readHistory().some(x=>x.session.id===ab.session.id));
+    ok('Home screen shown after stopping',!$('home').classList.contains('hidden'));
+  }catch(err){ok('Interface test ran without errors',false,err&&err.message||String(err))}
+  finally{
+    if(state.rec){stopPlayback();stopTimer();clearInterval(tickId);tickId=null;state.rec=null;state.current=null;round=null}
+    stopTimer();
+    if(backup.history==null)storeDel(HISTORY_KEY);else storeSet(HISTORY_KEY,backup.history);
+    if(backup.inProgress==null)storeDel(INPROGRESS_KEY);else storeSet(INPROGRESS_KEY,backup.inProgress);
+    if(backup.pin!==getPin())setPin(backup.pin);
+    audio.cache.forEach((v,k)=>{if(k&&/^selftest_/.test(k.name))audio.cache.delete(k)});
+    state.tracks=backup.tracks;state.clips=backup.clips;state.practice=backup.practice;backup.form.forEach(([el,v])=>{el.value=v});
+    state.settings=backup.settings;state.check=backup.check;state.configured=backup.configured;state.viewRecord=backup.viewRecord;
+    renderTracks();renderPractice();refreshCondHeads();toggleWraps();$('fileCheck').innerHTML=backup.fileCheck;setInfo(backup.info);showSetupErrors([]);
+    $('fileMsg').textContent=backup.fileMsg;$('fileMsg').classList.toggle('hidden',!backup.fileMsg);
+    $('homeNotice').classList.add('hidden');state.formVersion++;state.selfTesting=false;
+    updateHome();updatePinNote();show('selftest');
+  }
+}
+function renderReport(title,report){
+  const failed=report.filter(x=>!x.pass).length;
+  $('selfReport').innerHTML='<div class="panel"><h3>'+esc(title)+': '+(failed?'<span class="st-bad">'+failed+' of '+report.length+' checks failed</span>':'<span class="st-ok">all '+report.length+' checks passed</span>')+'</h3><div class="tablewrap"><table><tr><th style="width:70px">Result</th><th>Check</th><th>Detail</th></tr>'+report.map(x=>'<tr><td class="'+(x.pass?'st-ok':'st-bad')+'">'+(x.pass?'✓ Pass':'✗ Fail')+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.pass?'':x.detail)+'</td></tr>').join('')+'</table></div></div>';
+}
+async function runSelf(kind){
+  $('runLogic').disabled=$('runUi').disabled=true;$('selfReport').innerHTML='';
+  $('selfStatus').textContent=kind==='ui'?'Running the interface test… please don\'t click anything.':'Running the logic stress test…';
+  const report=[],t0=performance.now();
+  try{if(kind==='ui')await runUiTest(report);else await runLogicTests(report)}catch(err){report.push({name:'Test run finished without crashing',pass:false,detail:err&&err.message||String(err)})}
+  $('selfStatus').textContent='Finished in '+((performance.now()-t0)/1000).toFixed(1)+' s.';
+  renderReport(kind==='ui'?'Interface test':'Logic stress test',report);
+  $('runLogic').disabled=$('runUi').disabled=false;
+}
+$('runLogic').onclick=()=>runSelf('logic');
+$('runUi').onclick=()=>runSelf('ui');
+
+/* ---------- init ---------- */
+refreshCondHeads();renderTracks();renderPractice();toggleWraps();updatePinNote();updateHome();loadFolder();
+if(recoverInterrupted()){$('homeNotice').textContent='A previous session was interrupted (page closed or reloaded). It has been saved to history and marked "interrupted".';$('homeNotice').classList.remove('hidden')}
+else if(storeGet(INPROGRESS_KEY)){$('homeNotice').textContent='An interrupted session was found, but it could not be moved to history because browser storage is full.';$('homeNotice').classList.remove('hidden')}
+})();
+</script>
+</body>
+</html>
